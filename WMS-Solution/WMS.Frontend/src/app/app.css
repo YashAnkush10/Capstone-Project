@@ -1,0 +1,22 @@
+.navbar {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.navbar .nav-link {
+  color: #2c3e50 !important;
+  border-radius: 8px;
+  transition: background 0.15s ease;
+}
+
+.navbar .nav-link:hover {
+  background: #f0f4ff;
+}
+
+.navbar .nav-link.active {
+  background: #e8eeff;
+  color: #4a7cf7 !important;
+}
+
+.navbar-brand {
+  color: #2c3e50 !important;
+}

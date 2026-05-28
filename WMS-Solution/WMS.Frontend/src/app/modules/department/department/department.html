@@ -1,0 +1,68 @@
+<div class="container mt-4">
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h4 class="text-primary mb-3">🏢 Departments</h4>
+
+      <form #deptForm="ngForm" (ngSubmit)="onSubmit()" class="mb-4" style="max-width: 500px;">
+        <div class="mb-3">
+          <label class="form-label">Department Name</label>
+          <input
+            class="form-control"
+            name="departmentName"
+            [(ngModel)]="departmentName"
+            required
+            placeholder="e.g. Finance"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea
+            class="form-control"
+            name="description"
+            [(ngModel)]="description"
+            rows="2"
+            placeholder="Optional description"
+          ></textarea>
+        </div>
+
+        <button class="btn btn-success mt-2" type="submit" [disabled]="deptForm.invalid">
+          ➕ Add Department
+        </button>
+      </form>
+
+      @if (loading) {
+        <p class="text-muted">⏳ Loading...</p>
+      }
+
+      @if (!loading && departments.length === 0) {
+        <p class="text-muted">No data available</p>
+      }
+
+      @if (!loading && departments.length > 0) {
+        <table class="table table-striped table-hover mb-0">
+          <thead class="table-dark">
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Description</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (dept of departments; track dept.departmentId) {
+              <tr>
+                <td>{{ dept.departmentId }}</td>
+                <td>{{ dept.departmentName }}</td>
+                <td>{{ dept.description }}</td>
+                <td>
+                  <button class="btn btn-danger btn-sm" (click)="deleteDepartment(dept.departmentId)">🗑️ Delete</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+</div>

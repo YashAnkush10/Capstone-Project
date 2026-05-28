@@ -1,0 +1,74 @@
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+  <div class="card" style="width: 400px;">
+    <div class="card-body">
+      <h3 class="card-title text-center mb-4">📝 Register</h3>
+
+      @if (errorMessage) {
+        <div class="alert alert-danger">{{ errorMessage }}</div>
+      }
+      @if (successMessage) {
+        <div class="alert alert-success">{{ successMessage }}</div>
+      }
+
+      <form #registerForm="ngForm" (ngSubmit)="onSubmit()">
+        <div class="mb-3">
+          <label for="username" class="form-label">Username</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            class="form-control"
+            [(ngModel)]="username"
+            required
+          />
+        </div>
+        <div class="mb-3">
+          <label for="password" class="form-label">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            class="form-control"
+            [(ngModel)]="password"
+            required
+          />
+        </div>
+        <div class="mb-3">
+          <label for="role" class="form-label">Role</label>
+          <select
+            id="role"
+            name="role"
+            class="form-select"
+            [(ngModel)]="roleId"
+            required
+          >
+            <option [value]="2">Manager</option>
+            <option [value]="3" selected>Employee</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label for="employee" class="form-label">Employee</label>
+          <select
+            id="employee"
+            name="employee"
+            class="form-select"
+            [(ngModel)]="employeeId"
+            required
+          >
+            <option value="" disabled selected>Select employee</option>
+            @for (emp of employees; track emp.employeeId) {
+              <option [value]="emp.employeeId">
+                {{ emp.firstName }} {{ emp.lastName }} ({{ emp.email }})
+              </option>
+            }
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Register</button>
+      </form>
+
+      <div class="text-center mt-3">
+        <a routerLink="/login" class="text-decoration-none">Already have an account? Login</a>
+      </div>
+    </div>
+  </div>
+</div>

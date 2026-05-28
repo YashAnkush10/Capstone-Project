@@ -1,0 +1,72 @@
+<div class="container mt-4">
+  <div class="card shadow-sm" style="max-width: 600px;">
+    <div class="card-body">
+      <h4 class="text-primary mb-3">👤 {{ isEdit ? 'Edit Employee' : 'Add Employee' }}</h4>
+
+      <form #empForm="ngForm" (ngSubmit)="onSubmit()">
+        <div class="mb-3">
+          <label class="form-label">First Name</label>
+          <input class="form-control" name="firstName" [(ngModel)]="employee.firstName" required />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Last Name</label>
+          <input class="form-control" name="lastName" [(ngModel)]="employee.lastName" required />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input class="form-control" name="email" [(ngModel)]="employee.email" required email />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Phone Number</label>
+          <input class="form-control" name="phoneNumber" [(ngModel)]="employee.phoneNumber" required />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Gender</label>
+          <select class="form-select" name="gender" [(ngModel)]="employee.gender" required>
+            <option value="M">Male</option>
+            <option value="F">Female</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Date of Birth</label>
+          <input class="form-control" type="date" name="dob" [(ngModel)]="employee.dob" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Date of Joining</label>
+          <input class="form-control" type="date" name="doj" [(ngModel)]="employee.doj" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Department</label>
+          <select class="form-select" name="departmentId" [(ngModel)]="employee.departmentId" required>
+            <option [value]="1">HR</option>
+            <option [value]="2">IT</option>
+            <option [value]="3">Finance</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Role</label>
+          <select class="form-select" name="roleId" [(ngModel)]="employee.roleId" required>
+            <option [value]="1">Admin</option>
+            <option [value]="2">Manager</option>
+            <option [value]="3">Employee</option>
+          </select>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+          <button class="btn btn-primary" type="submit" [disabled]="empForm.invalid">
+            {{ isEdit ? '✏️ Update' : '💾 Save' }}
+          </button>
+          <a class="btn btn-secondary" routerLink="/employees">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

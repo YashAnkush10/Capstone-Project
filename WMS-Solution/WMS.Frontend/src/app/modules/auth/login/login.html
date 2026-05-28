@@ -1,0 +1,46 @@
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+  <div class="card" style="width: 400px;">
+    <div class="card-body">
+      <div class="text-center mb-3">
+        <div class="login-icon">🏢</div>
+        <h5 class="mt-2 fw-bold login-title">WMS Portal</h5>
+      </div>
+
+      <h4 class="mt-2 mb-3 text-center">🔐 Login</h4>
+
+      @if (errorMessage) {
+        <div class="alert alert-danger">{{ errorMessage }}</div>
+      }
+
+      <form #loginForm="ngForm" (ngSubmit)="onSubmit()">
+        <div class="mb-3">
+          <label for="username" class="form-label">Username</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            class="form-control"
+            [(ngModel)]="username"
+            required
+          />
+        </div>
+        <div class="mb-3">
+          <label for="password" class="form-label">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            class="form-control"
+            [(ngModel)]="password"
+            required
+          />
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Login</button>
+      </form>
+
+      <div class="text-center mt-3">
+        <a routerLink="/register" class="text-decoration-none">New user? Register</a>
+      </div>
+    </div>
+  </div>
+</div>

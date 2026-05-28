@@ -1,0 +1,38 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.userprefs
+packages/
+*.nupkg
+**/[Pp]ublish/
+
+# ASP.NET
+appsettings.Development.json
+
+# Node / Angular
+node_modules/
+dist/
+tmp/
+out-tsc/
+/.angular/cache
+*.log
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.swp
+*.swo
+Thumbs.db
+.DS_Store
+
+# Coverage
+coverage/
+__screenshots__/
+
+# Test
+TestResults/

@@ -1,0 +1,126 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="text-primary mb-0">📊 Dashboard</h4>
+    <button class="btn btn-outline-primary btn-sm" (click)="refresh()" [disabled]="loading">
+      🔄 Refresh
+    </button>
+  </div>
+
+  @if (lastUpdated) {
+    <p class="text-muted small mb-3">
+      Last updated: {{ lastUpdated | date: 'MMM d, yyyy h:mm a' }}
+    </p>
+  }
+
+  @if (loading) {
+    <div class="text-center mt-5">
+      <div class="spinner-border text-primary mb-3" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <h5 class="text-muted">Loading dashboard...</h5>
+    </div>
+  } @else if (!summary) {
+    <div class="text-center mt-5">
+      <h5 class="text-muted">No data available</h5>
+    </div>
+  } @else {
+    <div class="row g-3">
+      <div class="col-md-3">
+        <div class="card dashboard-card stat-card-blue h-100" role="button" (click)="navigateTo('/employees')">
+          <div class="card-body text-center">
+            <div class="stat-icon">👥</div>
+            <h6 class="card-subtitle mb-2">Total Employees</h6>
+            <h2 class="card-title mb-0">{{ summary.totalEmployees }}</h2>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="card dashboard-card stat-card-green h-100" role="button" (click)="navigateTo('/departments')">
+          <div class="card-body text-center">
+            <div class="stat-icon">🏢</div>
+            <h6 class="card-subtitle mb-2">Total Departments</h6>
+            <h2 class="card-title mb-0">{{ summary.totalDepartments }}</h2>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="card dashboard-card stat-card-orange h-100" role="button" (click)="navigateTo('/leave')">
+          <div class="card-body text-center">
+            <div class="stat-icon">📝</div>
+            <h6 class="card-subtitle mb-2">Total Leaves</h6>
+            <h2 class="card-title mb-0">{{ summary.totalLeaves }}</h2>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="card dashboard-card stat-card-purple h-100" role="button" (click)="navigateTo('/projects')">
+          <div class="card-body text-center">
+            <div class="stat-icon">📋</div>
+            <h6 class="card-subtitle mb-2">Total Projects</h6>
+            <h2 class="card-title mb-0">{{ summary.totalProjects }}</h2>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mt-2">
+      <div class="col-md-6">
+        <div class="card dashboard-card stat-card-teal h-100" role="button" (click)="navigateTo('/attendance')">
+          <div class="card-body text-center">
+            <div class="stat-icon">📅</div>
+            <h6 class="card-subtitle mb-2">Total Attendance Records</h6>
+            <h2 class="card-title mb-0">{{ summary.totalAttendance }}</h2>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="leave-stats">
+      <h5 class="mb-3 text-primary">📊 Leave Stats</h5>
+
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="card dashboard-card h-100 border-warning">
+            <div class="card-body text-center">
+              <h6 class="card-subtitle text-muted mb-2">Pending</h6>
+              <h2 class="card-title mb-0 text-warning">{{ leaveStats?.pending }}</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="card dashboard-card h-100 border-success">
+            <div class="card-body text-center">
+              <h6 class="card-subtitle text-muted mb-2">Approved</h6>
+              <h2 class="card-title mb-0 text-success">{{ leaveStats?.approved }}</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="card dashboard-card h-100 border-danger">
+            <div class="card-body text-center">
+              <h6 class="card-subtitle text-muted mb-2">Rejected</h6>
+              <h2 class="card-title mb-0 text-danger">{{ leaveStats?.rejected }}</h2>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="attendance-chart">
+      <h5 class="mb-3 text-primary">📈 Attendance Overview</h5>
+
+      <div class="card">
+        <div class="card-body">
+          <div style="height: 280px;">
+            <canvas #attendanceChart></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

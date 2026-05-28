@@ -1,0 +1,73 @@
+.dashboard-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12) !important;
+}
+
+.stat-icon {
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+
+.stat-card-blue {
+  background: linear-gradient(135deg, #eef4ff, #dfeaff);
+}
+
+.stat-card-blue .card-title {
+  color: #3b82f6;
+  font-weight: 800;
+}
+
+.stat-card-green {
+  background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+}
+
+.stat-card-green .card-title {
+  color: #10b981;
+}
+
+.stat-card-orange {
+  background: linear-gradient(135deg, #fff7ed, #ffedd5);
+}
+
+.stat-card-orange .card-title {
+  color: #f59e0b;
+}
+
+.stat-card-purple {
+  background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+}
+
+.stat-card-purple .card-title {
+  color: #8b5cf6;
+}
+
+.stat-card-teal {
+  background: linear-gradient(135deg, #f0fdfa, #ccfbf1);
+}
+
+.stat-card-teal .card-title {
+  color: #14b8a6;
+}
+
+.dashboard-card .card-subtitle {
+  color: #64748b !important;
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.leave-stats {
+  margin-bottom: 30px;
+}
+
+.attendance-chart {
+  margin-top: 20px;
+}
