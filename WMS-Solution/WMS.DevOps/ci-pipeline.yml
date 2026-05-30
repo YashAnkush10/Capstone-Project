@@ -46,7 +46,7 @@ steps:
 # -----------------------
 # 🔹 INSTALL NODE
 # -----------------------
-- task: NodeTool@0
+- task: NodeTool@1
   inputs:
     versionSpec: '22.x'
 
