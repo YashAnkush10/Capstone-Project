@@ -73,7 +73,7 @@ stages:
 
     - task: AzureWebApp@1
       inputs:
-        azureSubscription: 'Azure-Connection'
+        azureSubscription: 'azure-connection'
         appType: 'webAppLinux'
         appName: 'wms-api-production'
         package: '$(Pipeline.Workspace)/drop/api'
@@ -93,7 +93,7 @@ stages:
 
     - task: AzureWebApp@1
       inputs:
-        azureSubscription: 'Azure-Connection'
+        azureSubscription: 'azure-connection'
         appType: 'webAppLinux'
         appName: 'capstone-frontend'
         package: '$(Pipeline.Workspace)/drop/frontend'
