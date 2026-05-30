@@ -10,6 +10,14 @@ variables:
 steps:
 
 # -----------------------
+# 🔹 SHOW FOLDER STRUCTURE (DEBUG - KEEP FOR NOW)
+# -----------------------
+- script: |
+    echo "Listing repo structure..."
+    ls -R
+  displayName: 'Show Folder Structure'
+
+# -----------------------
 # 🔹 INSTALL .NET
 # -----------------------
 - task: UseDotNet@2
@@ -21,7 +29,7 @@ steps:
 # 🔹 BUILD API
 # -----------------------
 - script: |
-    cd WMS.API
+    cd WMS-Solution/WMS.API
     dotnet restore
     dotnet build --configuration $(buildConfiguration)
     dotnet publish -c Release -o $(Build.ArtifactStagingDirectory)/api
@@ -31,7 +39,7 @@ steps:
 # 🔹 RUN TESTS
 # -----------------------
 - script: |
-    cd WMS.Tests
+    cd WMS-Solution/WMS.Tests
     dotnet test
   displayName: 'Run Tests'
 
@@ -46,17 +54,17 @@ steps:
 # 🔹 BUILD ANGULAR
 # -----------------------
 - script: |
-    cd WMS.Frontend
+    cd WMS-Solution/WMS.Frontend
     npm install
     npm run build -- --configuration production
   displayName: 'Build Angular'
 
 # -----------------------
-# 🔹 COPY FRONTEND BUILD
+# 🔹 COPY ANGULAR BUILD
 # -----------------------
 - task: CopyFiles@2
   inputs:
-    SourceFolder: 'WMS.Frontend/dist/wms-frontend/browser'
+    SourceFolder: 'WMS-Solution/WMS.Frontend/dist/wms-frontend/browser'
     Contents: '**'
     TargetFolder: '$(Build.ArtifactStagingDirectory)/frontend'
 
