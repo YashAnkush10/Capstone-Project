@@ -1,0 +1,69 @@
+trigger:
+- main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  buildConfiguration: 'Release'
+
+steps:
+
+# -----------------------
+# 🔹 INSTALL .NET
+# -----------------------
+- task: UseDotNet@2
+  inputs:
+    packageType: 'sdk'
+    version: '8.x'
+
+# -----------------------
+# 🔹 BUILD API
+# -----------------------
+- script: |
+    cd WMS.API
+    dotnet restore
+    dotnet build --configuration $(buildConfiguration)
+    dotnet publish -c Release -o $(Build.ArtifactStagingDirectory)/api
+  displayName: 'Build API'
+
+# -----------------------
+# 🔹 RUN TESTS
+# -----------------------
+- script: |
+    cd WMS.Tests
+    dotnet test
+  displayName: 'Run Tests'
+
+# -----------------------
+# 🔹 INSTALL NODE
+# -----------------------
+- task: NodeTool@0
+  inputs:
+    versionSpec: '18.x'
+
+# -----------------------
+# 🔹 BUILD ANGULAR
+# -----------------------
+- script: |
+    cd WMS.Frontend
+    npm install
+    npm run build -- --configuration production
+  displayName: 'Build Angular'
+
+# -----------------------
+# 🔹 COPY FRONTEND BUILD
+# -----------------------
+- task: CopyFiles@2
+  inputs:
+    SourceFolder: 'WMS.Frontend/dist/wms-frontend/browser'
+    Contents: '**'
+    TargetFolder: '$(Build.ArtifactStagingDirectory)/frontend'
+
+# -----------------------
+# 🔹 PUBLISH ARTIFACTS
+# -----------------------
+- task: PublishBuildArtifacts@1
+  inputs:
+    pathToPublish: '$(Build.ArtifactStagingDirectory)'
+    artifactName: 'drop'

@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class LeaveService {
-  private apiUrl = 'http://localhost:5048/api/leave';
+  private apiUrl = environment.apiUrl + '/leave';
 
   constructor(private http: HttpClient) {}
 

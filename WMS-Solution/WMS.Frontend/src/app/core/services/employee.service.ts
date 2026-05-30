@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class EmployeeService {
-  private apiUrl = 'http://localhost:5048/api/employee';
+  private apiUrl = environment.apiUrl + '/employee';
 
   constructor(private http: HttpClient) {}
 
@@ -40,6 +41,6 @@ export class EmployeeService {
   }
 
   getRoles(): Observable<any[]> {
-    return this.http.get<any[]>('http://localhost:5048/api/role');
+    return this.http.get<any[]>(environment.apiUrl + '/role');
   }
 }
