@@ -7,71 +7,93 @@ pool:
 variables:
   buildConfiguration: 'Release'
 
-steps:
+stages:
 
-# -----------------------
-# 🔹 SHOW FOLDER STRUCTURE (DEBUG - KEEP FOR NOW)
-# -----------------------
-- script: |
-    echo "Listing repo structure..."
-    ls -R
-  displayName: 'Show Folder Structure'
+# =========================
+# 🚀 STAGE 1: BUILD (CI)
+# =========================
+- stage: Build
+  jobs:
+  - job: BuildJob
+    steps:
 
-# -----------------------
-# 🔹 INSTALL .NET
-# -----------------------
-- task: UseDotNet@2
-  inputs:
-    packageType: 'sdk'
-    version: '8.x'
+    - script: ls -R
+      displayName: 'Show Folder Structure'
 
-# -----------------------
-# 🔹 BUILD API
-# -----------------------
-- script: |
-    cd WMS-Solution/WMS.API
-    dotnet restore
-    dotnet build --configuration $(buildConfiguration)
-    dotnet publish -c Release -o $(Build.ArtifactStagingDirectory)/api
-  displayName: 'Build API'
+    - task: UseDotNet@2
+      inputs:
+        packageType: 'sdk'
+        version: '8.x'
 
-# -----------------------
-# 🔹 RUN TESTS
-# -----------------------
-- script: |
-    cd WMS-Solution/WMS.Tests
-    dotnet test
-  displayName: 'Run Tests'
+    - script: |
+        cd WMS-Solution/WMS.API
+        dotnet restore
+        dotnet build --configuration $(buildConfiguration)
+        dotnet publish -c Release -o $(Build.ArtifactStagingDirectory)/api
+      displayName: 'Build API'
 
-# -----------------------
-# 🔹 INSTALL NODE
-# -----------------------
-- task: NodeTool@0
-  inputs:
-    versionSpec: '22.x'
+    - script: |
+        cd WMS-Solution/WMS.Tests
+        dotnet test
+      displayName: 'Run Tests'
 
-# -----------------------
-# 🔹 BUILD ANGULAR
-# -----------------------
-- script: |
-    cd WMS-Solution/WMS.Frontend
-    npm install
-    npm run build -- --configuration production
-  displayName: 'Build Angular'
+    - task: UseNode@1
+      inputs:
+        version: '22.x'
 
-# -----------------------
-# 🔹 COPY ANGULAR BUILD
-# -----------------------
-- task: CopyFiles@2
-  inputs:
-    SourceFolder: 'WMS-Solution/WMS.Frontend/dist/wms-frontend/browser'
-    Contents: '**'
-    TargetFolder: '$(Build.ArtifactStagingDirectory)/frontend'
+    - script: |
+        cd WMS-Solution/WMS.Frontend
+        npm install
+        npm run build -- --configuration production
+      displayName: 'Build Angular'
 
-# -----------------------
-# 🔹 PUBLISH ARTIFACTS
-# -----------------------
-- task: PublishBuildArtifacts@1
-  inputs:
-    pathToPublish: '$(Build.ArtifactStagingDirectory)'
-    artifactName: 'drop'
+    - task: CopyFiles@2
+      inputs:
+        SourceFolder: 'WMS-Solution/WMS.Frontend/dist/wms-frontend/browser'
+        Contents: '**'
+        TargetFolder: '$(Build.ArtifactStagingDirectory)/frontend'
+
+    - task: PublishBuildArtifacts@1
+      inputs:
+        pathToPublish: '$(Build.ArtifactStagingDirectory)'
+        artifactName: 'drop'
+
+# =========================
+# 🚀 STAGE 2: DEPLOY API
+# =========================
+- stage: DeployAPI
+  dependsOn: Build
+  condition: succeeded()
+  jobs:
+  - job: DeployAPIJob
+    steps:
+
+    - download: current
+      artifact: drop
+
+    - task: AzureWebApp@1
+      inputs:
+        azureSubscription: 'Azure-Connection'
+        appType: 'webAppLinux'
+        appName: 'wms-api-production'
+        package: '$(Pipeline.Workspace)/drop/api'
+
+# =========================
+# 🚀 STAGE 3: DEPLOY FRONTEND
+# =========================
+- stage: DeployFrontend
+  dependsOn: DeployAPI
+  condition: succeeded()
+  jobs:
+  - job: DeployFrontendJob
+    steps:
+
+    - download: current
+      artifact: drop
+
+    - task: AzureWebApp@1
+      inputs:
+        azureSubscription: 'Azure-Connection'
+        appType: 'webAppLinux'
+        appName: 'capstone-frontend'
+        package: '$(Pipeline.Workspace)/drop/frontend'
