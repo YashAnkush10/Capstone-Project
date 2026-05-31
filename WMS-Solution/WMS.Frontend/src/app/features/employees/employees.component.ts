@@ -22,7 +22,7 @@ export class EmployeesComponent implements OnInit {
   showForm = false;
   isEditMode = false;
   selectedEmployee: any = {};
-  loading = false;
+  loading = true;
   submitting = false;
 
   role = 0;

@@ -37,6 +37,10 @@ export class ProjectService {
     return this.http.get<any[]>(environment.apiUrl + '/project');
   }
 
+  getMyProjects(): Observable<any[]> {
+    return this.http.get<any[]>(environment.apiUrl + '/dashboard/my-projects');
+  }
+
   updateProject(id: number, project: any): Observable<any> {
     return this.http.put(`${this.apiUrl}/${id}`, project, { responseType: 'text' });
   }

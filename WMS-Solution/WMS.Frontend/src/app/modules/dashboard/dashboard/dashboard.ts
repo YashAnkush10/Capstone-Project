@@ -7,6 +7,7 @@ import { DashboardService } from '../../../core/services/dashboard.service';
 import { AttendanceService } from '../../../core/services/attendance.service';
 import { EmployeeService } from '../../../core/services/employee.service';
 import { DepartmentService } from '../../../core/services/department.service';
+import { ProjectService } from '../../../core/services/project.service';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
@@ -31,12 +32,14 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
 
   deptLabels: string[] = [];
   deptCounts: number[] = [];
+  myProjects: any[] = [];
 
   constructor(
     private dashboardService: DashboardService,
     private attendanceService: AttendanceService,
     private employeeService: EmployeeService,
     private departmentService: DepartmentService,
+    private projectService: ProjectService,
     private router: Router,
     private cdr: ChangeDetectorRef,
     public authService: AuthService
@@ -71,7 +74,11 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
         this.loading = false;
         this.cdr.detectChanges();
         this.loadAttendanceChart();
-        this.loadDeptData();
+        if (!this.authService.isEmployee()) {
+          this.loadDeptData();
+        } else {
+          this.loadMyProjects();
+        }
       },
       error: () => {
         this.loading = false;
@@ -171,6 +178,16 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
         this.cdr.detectChanges();
 
         setTimeout(() => this.createDeptChart());
+      },
+      error: () => {}
+    });
+  }
+
+  loadMyProjects() {
+    this.projectService.getMyProjects().subscribe({
+      next: (res) => {
+        this.myProjects = res;
+        this.cdr.detectChanges();
       },
       error: () => {}
     });

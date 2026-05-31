@@ -23,6 +23,7 @@ namespace WMS.API.Controllers
         }
 
         [HttpPost("check-in")]
+        [Authorize(Roles = "Admin,Manager,Employee")]
         public async Task<IActionResult> CheckIn(int empId)
         {
             var today = DateTime.Today;
@@ -48,6 +49,7 @@ namespace WMS.API.Controllers
         }
 
         [HttpPost("check-out")]
+        [Authorize(Roles = "Admin,Manager,Employee")]
         public async Task<IActionResult> CheckOut(int empId)
         {
             var today = DateTime.Today;

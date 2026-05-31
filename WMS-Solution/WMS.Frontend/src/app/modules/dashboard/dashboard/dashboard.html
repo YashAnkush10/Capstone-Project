@@ -105,20 +105,22 @@
         </div>
       </div>
 
-      <div class="chart-card">
-        <div class="chart-header">
-          <h5>Employees per Department</h5>
+      @if (!authService.isEmployee()) {
+        <div class="chart-card">
+          <div class="chart-header">
+            <h5>Employees per Department</h5>
+          </div>
+          <div class="chart-body">
+            @if (deptLabels.length > 0) {
+              <div class="chart-wrapper">
+                <canvas #deptChart></canvas>
+              </div>
+            } @else {
+              <p class="text-muted small text-center py-3">Loading department data...</p>
+            }
+          </div>
         </div>
-        <div class="chart-body">
-          @if (deptLabels.length > 0) {
-            <div class="chart-wrapper">
-              <canvas #deptChart></canvas>
-            </div>
-          } @else {
-            <p class="text-muted small text-center py-3">Loading department data...</p>
-          }
-        </div>
-      </div>
+      }
     </div>
 
     <div class="chart-card">
@@ -131,5 +133,43 @@
         </div>
       </div>
     </div>
+
+    @if (authService.isEmployee() && myProjects.length > 0) {
+      <div class="chart-card">
+        <div class="chart-header">
+          <h5>My Projects</h5>
+        </div>
+        <div class="chart-body">
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead>
+                <tr>
+                  <th>Project Name</th>
+                  <th>Start Date</th>
+                  <th>End Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of myProjects; track $index) {
+                  <tr>
+                    <td>{{ p.projectName }}</td>
+                    <td>{{ p.startDate ? (p.startDate | date: 'mediumDate') : '-' }}</td>
+                    <td>{{ p.endDate ? (p.endDate | date: 'mediumDate') : '-' }}</td>
+                    <td>
+                      <span class="badge"
+                            [class.bg-success]="p.status === 'Active'"
+                            [class.bg-warning]="p.status !== 'Active'">
+                        {{ p.status }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    }
   }
 </div>

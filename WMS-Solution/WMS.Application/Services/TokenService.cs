@@ -25,6 +25,7 @@ namespace WMS.Application.Services
                 new Claim(ClaimTypes.Name, user.Username ?? ""),
                 new Claim(ClaimTypes.Role, roleName),
                 new Claim("roleId", user.RoleId.ToString()),
+                new Claim("employeeId", user.EmployeeId?.ToString() ?? ""),
             };
 
             var key = new SymmetricSecurityKey(

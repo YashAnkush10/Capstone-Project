@@ -45,5 +45,33 @@ namespace WMS.API.Controllers
 
             return Ok(result);
         }
+
+        [HttpGet("my-projects")]
+        public async Task<IActionResult> GetMyProjects()
+        {
+            var empIdClaim = User.FindFirst("employeeId")?.Value;
+            if (string.IsNullOrEmpty(empIdClaim))
+                return BadRequest(new { message = "Employee ID not found in token" });
+
+            var empId = int.Parse(empIdClaim);
+
+            var projectIds = await _context.EmployeeProjectAllocations
+                .Where(a => a.EmpId == empId)
+                .Select(a => a.ProjectId)
+                .ToListAsync();
+
+            var projects = await _context.Projects
+                .Where(p => projectIds.Contains(p.ProjectId))
+                .Select(p => new
+                {
+                    p.ProjectName,
+                    p.StartDate,
+                    p.EndDate,
+                    p.Status
+                })
+                .ToListAsync();
+
+            return Ok(projects);
+        }
     }
 }
