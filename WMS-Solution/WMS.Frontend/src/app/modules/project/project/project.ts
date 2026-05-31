@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProjectService } from '../../../core/services/project.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { ToastService } from '../../../shared/toast.service';
 
 @Component({
   selector: 'app-project',
@@ -13,6 +14,7 @@ import { AuthService } from '../../../core/services/auth.service';
 })
 export class Project implements OnInit {
   projects: any[] = [];
+  filteredProjects: any[] = [];
   employees: any[] = [];
   allocations: any[] = [];
   clients: any[] = [];
@@ -24,18 +26,25 @@ export class Project implements OnInit {
     status: 'Active',
   };
   isEditMode = false;
+  showForm = false;
   selectedProjectId: number | null = null;
 
   role: number = 0;
+  loading = false;
+  submitting = false;
   assignment = {
     projectId: '',
     employeeId: '',
   };
+  searchTerm = '';
+  sortField = '';
+  sortDir: 'asc' | 'desc' = 'asc';
 
   constructor(
     private projectService: ProjectService,
     private cdr: ChangeDetectorRef,
     private authService: AuthService,
+    private toastService: ToastService,
   ) {}
 
   ngOnInit(): void {
@@ -47,12 +56,18 @@ export class Project implements OnInit {
   }
 
   loadProjects() {
+    this.loading = true;
     this.projectService.getAll().subscribe({
       next: (res: any) => {
         this.projects = res;
+        this.applyFilter();
+        this.loading = false;
         this.cdr.detectChanges();
       },
-      error: (err) => console.error('Error loading projects:', err),
+      error: () => {
+        this.loading = false;
+        this.toastService.error('Failed to load projects');
+      },
     });
   }
 
@@ -62,7 +77,7 @@ export class Project implements OnInit {
         this.employees = res;
         this.cdr.detectChanges();
       },
-      error: (err) => console.error('Error loading employees:', err),
+      error: () => this.toastService.error('Failed to load employees'),
     });
   }
 
@@ -72,7 +87,7 @@ export class Project implements OnInit {
         this.allocations = res;
         this.cdr.detectChanges();
       },
-      error: (err) => console.error('Error loading allocations:', err),
+      error: () => this.toastService.error('Failed to load allocations'),
     });
   }
 
@@ -81,10 +96,13 @@ export class Project implements OnInit {
       next: (res: any) => {
         this.clients = res;
       },
-      error: (err) => {
-        console.error('Error loading clients', err);
-      },
+      error: () => this.toastService.error('Failed to load clients'),
     });
+  }
+
+  toggleForm() {
+    this.showForm = !this.showForm;
+    if (!this.showForm) this.resetForm();
   }
 
   editProject(project: any) {
@@ -97,25 +115,39 @@ export class Project implements OnInit {
       status: project.status,
     };
     this.isEditMode = true;
+    this.showForm = true;
   }
 
   saveProject() {
+    if (!this.selectedProject.projectName?.trim()) return;
+    this.submitting = true;
+
     if (this.isEditMode) {
       const payload = { ...this.selectedProject, projectId: this.selectedProjectId };
       this.projectService.updateProject(this.selectedProjectId!, payload).subscribe({
         next: () => {
           this.resetForm();
           this.loadProjects();
+          this.submitting = false;
+          this.toastService.success('Project updated successfully');
         },
-        error: (err) => console.error('Error updating project:', err),
+        error: () => {
+          this.submitting = false;
+          this.toastService.error('Failed to update project');
+        },
       });
     } else {
       this.projectService.create(this.selectedProject).subscribe({
         next: () => {
           this.resetForm();
           this.loadProjects();
+          this.submitting = false;
+          this.toastService.success('Project created successfully');
         },
-        error: (err) => console.error('Error creating project:', err),
+        error: () => {
+          this.submitting = false;
+          this.toastService.error('Failed to create project');
+        },
       });
     }
   }
@@ -125,7 +157,7 @@ export class Project implements OnInit {
 
     this.projectService.assignEmployee(this.assignment).subscribe({
       next: () => {
-        alert('Employee assigned successfully');
+        this.toastService.success('Employee assigned successfully');
         this.assignment = { projectId: '', employeeId: '' };
         this.loadAllocations();
       },
@@ -133,7 +165,7 @@ export class Project implements OnInit {
         const msg = err.status === 409
           ? 'This employee is already assigned to this project.'
           : 'Assignment failed';
-        alert(msg);
+        this.toastService.error(msg);
       },
     });
   }
@@ -161,13 +193,13 @@ export class Project implements OnInit {
 
   deleteProject(id: number) {
     if (!confirm('Are you sure you want to delete this project?')) return;
-
     this.projectService.deleteProject(id).subscribe({
       next: () => {
+        this.toastService.success('Project deleted successfully');
         this.loadProjects();
         this.loadAllocations();
       },
-      error: (err) => console.error('Error deleting project:', err),
+      error: () => this.toastService.error('Failed to delete project'),
     });
   }
 
@@ -181,5 +213,47 @@ export class Project implements OnInit {
     };
     this.isEditMode = false;
     this.selectedProjectId = null;
+    this.showForm = false;
+  }
+
+  applyFilter(): void {
+    let result = [...this.projects];
+    if (this.searchTerm.trim()) {
+      const term = this.searchTerm.toLowerCase();
+      result = result.filter(p =>
+        (p.projectName?.toLowerCase() || '').includes(term) ||
+        (p.status?.toLowerCase() || '').includes(term) ||
+        this.getClientName(p.clientId).toLowerCase().includes(term)
+      );
+    }
+    if (this.sortField) {
+      result.sort((a, b) => {
+        const aVal = (a[this.sortField] || '').toString().toLowerCase();
+        const bVal = (b[this.sortField] || '').toString().toLowerCase();
+        return this.sortDir === 'asc'
+          ? aVal.localeCompare(bVal)
+          : bVal.localeCompare(aVal);
+      });
+    }
+    this.filteredProjects = result;
+  }
+
+  onSearchChange(): void {
+    this.applyFilter();
+  }
+
+  toggleSort(field: string): void {
+    if (this.sortField === field) {
+      this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.sortField = field;
+      this.sortDir = 'asc';
+    }
+    this.applyFilter();
+  }
+
+  sortClass(field: string): string {
+    if (this.sortField !== field) return 'sortable';
+    return `sortable sort-${this.sortDir}`;
   }
 }

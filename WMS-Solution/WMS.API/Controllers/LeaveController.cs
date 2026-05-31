@@ -23,7 +23,7 @@ namespace WMS.API.Controllers
         }
 
         [HttpPost("apply")]
-        [Authorize(Roles = "1,2,3")]
+        [Authorize(Roles = "Admin,Manager,Employee")]
         public async Task<IActionResult> ApplyLeave([FromBody] ApplyLeaveRequest request)
         {
             var leave = new Leave
@@ -65,7 +65,7 @@ namespace WMS.API.Controllers
         }
 
         [HttpPost("approve/{id}")]
-        [Authorize(Roles = "1,2")]
+        [Authorize(Roles = "Admin,Manager")]
         public async Task<IActionResult> ApproveLeave(int id)
         {
             var leave = await _context.Leaves.FindAsync(id);
@@ -83,7 +83,7 @@ namespace WMS.API.Controllers
         }
 
         [HttpPost("reject/{id}")]
-        [Authorize(Roles = "1,2")]
+        [Authorize(Roles = "Admin,Manager")]
         public async Task<IActionResult> RejectLeave(int id)
         {
             var leave = await _context.Leaves.FindAsync(id);

@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EmployeeService } from '../../../core/services/employee.service';
+import { ToastService } from '../../../shared/toast.service';
 
 @Component({
   selector: 'app-employee-form',
@@ -11,6 +12,7 @@ import { EmployeeService } from '../../../core/services/employee.service';
 })
 export class EmployeeForm implements OnInit {
   isEdit = false;
+  submitting = false;
 
   employee = {
     employeeId: null as number | null,
@@ -28,7 +30,8 @@ export class EmployeeForm implements OnInit {
   constructor(
     private employeeService: EmployeeService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private toastService: ToastService
   ) {}
 
   ngOnInit(): void {
@@ -48,16 +51,22 @@ export class EmployeeForm implements OnInit {
           this.employee.departmentId = emp.departmentId;
           this.employee.roleId = emp.roleId;
         },
-        error: (err) => console.error('Failed to load employee', err),
+        error: () => this.toastService.error('Failed to load employee'),
       });
     }
   }
 
   onSubmit(): void {
     if (!this.employee.departmentId || !this.employee.roleId) {
-      alert('Please select Department and Role');
+      this.toastService.error('Please select Department and Role');
       return;
     }
+    if (!this.employee.firstName?.trim() || !this.employee.lastName?.trim() || !this.employee.email?.trim()) {
+      this.toastService.error('Please fill required fields');
+      return;
+    }
+
+    this.submitting = true;
 
     const basePayload = {
       firstName: this.employee.firstName,
@@ -73,16 +82,26 @@ export class EmployeeForm implements OnInit {
 
     if (this.employee.employeeId && this.employee.employeeId > 0) {
       const payload = { ...basePayload, employeeId: this.employee.employeeId };
-      console.log('UPDATE payload:', payload);
       this.employeeService.updateEmployee(payload).subscribe({
-        next: () => this.router.navigate(['/employees']),
-        error: (err) => console.error('UPDATE ERROR:', err),
+        next: () => {
+          this.toastService.success('Employee updated successfully');
+          this.router.navigate(['/employees']);
+        },
+        error: () => {
+          this.submitting = false;
+          this.toastService.error('Failed to update employee');
+        },
       });
     } else {
-      console.log('CREATE payload:', basePayload);
       this.employeeService.createEmployee(basePayload).subscribe({
-        next: () => this.router.navigate(['/employees']),
-        error: (err) => console.error('CREATE ERROR:', err),
+        next: () => {
+          this.toastService.success('Employee created successfully');
+          this.router.navigate(['/employees']);
+        },
+        error: () => {
+          this.submitting = false;
+          this.toastService.error('Failed to create employee');
+        },
       });
     }
   }

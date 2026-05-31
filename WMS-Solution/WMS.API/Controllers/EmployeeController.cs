@@ -21,7 +21,7 @@ namespace WMS.API.Controllers
         }
 
         [HttpGet]
-        [AllowAnonymous]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetAll()
         {
             var employees = await _context.Employees
@@ -48,7 +48,7 @@ namespace WMS.API.Controllers
         }
 
         [HttpGet("available")]
-        [AllowAnonymous]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetAvailable()
         {
             var employees = await _context.Employees
@@ -77,7 +77,7 @@ namespace WMS.API.Controllers
         }
 
         [HttpGet("{id}")]
-        [Authorize(Roles = "1,2")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetById(int id)
         {
             var employee = await _context.Employees
@@ -108,7 +108,7 @@ namespace WMS.API.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "1")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create([FromBody] EmployeeDto dto)
         {
             try
@@ -157,7 +157,7 @@ namespace WMS.API.Controllers
         }
 
         [HttpPut("{id}")]
-        [Authorize(Roles = "1,2")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Update(int id, [FromBody] EmployeeDto dto)
         {
             try
@@ -209,7 +209,7 @@ namespace WMS.API.Controllers
         }
 
         [HttpDelete("{id}")]
-        [Authorize(Roles = "1")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             try

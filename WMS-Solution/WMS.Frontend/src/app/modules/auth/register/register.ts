@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { EmployeeService } from '../../../core/services/employee.service';
+import { ToastService } from '../../../shared/toast.service';
 
 @Component({
   selector: 'app-register',
@@ -18,11 +19,13 @@ export class Register implements OnInit {
   errorMessage = '';
   successMessage = '';
   employees: any[] = [];
+  loading = false;
 
   constructor(
     private authService: AuthService,
     private employeeService: EmployeeService,
-    private router: Router
+    private router: Router,
+    private toastService: ToastService,
   ) {}
 
   ngOnInit(): void {
@@ -37,15 +40,20 @@ export class Register implements OnInit {
   }
 
   onSubmit(): void {
+    if (!this.username.trim() || !this.password || !this.employeeId) return;
     this.errorMessage = '';
     this.successMessage = '';
+    this.loading = true;
 
     this.authService.register(this.username, this.password, this.roleId, this.employeeId).subscribe({
       next: () => {
+        this.loading = false;
         this.successMessage = 'Registration successful! Redirecting to login...';
+        this.toastService.success('Registration successful!');
         setTimeout(() => this.router.navigate(['/login']), 2000);
       },
       error: (err) => {
+        this.loading = false;
         this.errorMessage = err.error || 'Registration failed';
       }
     });

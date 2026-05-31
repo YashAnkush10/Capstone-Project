@@ -1,4 +1,4 @@
-using BCrypt.Net;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WMS.Application.DTOs;
@@ -25,6 +25,7 @@ namespace WMS.API.Controllers
         public IActionResult Login([FromQuery] string username, [FromQuery] string password)
         {
             var user = _context.UserLogins
+                .Include(u => u.Role)
                 .FirstOrDefault(u => u.Username == username);
 
             if (user == null)

@@ -13,6 +13,7 @@ export class Login {
   username = '';
   password = '';
   errorMessage = '';
+  loading = false;
 
   constructor(
     private authService: AuthService,
@@ -20,13 +21,17 @@ export class Login {
   ) {}
 
   onSubmit(): void {
+    if (!this.username.trim() || !this.password) return;
     this.errorMessage = '';
+    this.loading = true;
+
     this.authService.login(this.username, this.password).subscribe({
       next: () => {
         this.authService.setCurrentEmpId(1);
         this.router.navigate(['/dashboard']);
       },
       error: (err) => {
+        this.loading = false;
         if (err.status === 401) {
           this.errorMessage = 'Invalid username or password';
         } else {

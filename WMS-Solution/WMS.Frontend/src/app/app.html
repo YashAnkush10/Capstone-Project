@@ -1,39 +1,57 @@
 @if (authService.isLoggedIn()) {
   <nav class="navbar navbar-light bg-white shadow-sm px-3">
     <div class="container-fluid px-0">
-      <a class="navbar-brand fw-bold" routerLink="/">
-        <span class="me-2">🏢</span>WMS Portal
+      <a class="navbar-brand fw-bold" routerLink="/dashboard">
+        <span class="brand-icon">W</span>
+        <span class="brand-text">WMS Portal</span>
       </a>
-      <ul class="navbar-nav d-flex flex-row gap-1">
-        <li class="nav-item">
-          <a class="nav-link px-3" routerLink="/dashboard" routerLinkActive="active">📊 Dashboard</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link px-3" routerLink="/attendance" routerLinkActive="active">📅 Attendance</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link px-3" routerLink="/leave" routerLinkActive="active">📝 Leave</a>
-        </li>
-        <li class="nav-item" *ngIf="role !== 3">
-          <a class="nav-link px-3" routerLink="/employees" routerLinkActive="active">👥 Employees</a>
-        </li>
-        <li class="nav-item" *ngIf="role === 1 || role === 2">
-          <a class="nav-link px-3" routerLink="/projects" routerLinkActive="active">📋 Projects</a>
-        </li>
-        <li class="nav-item" *ngIf="role === 1">
-          <a class="nav-link px-3" routerLink="/departments" routerLinkActive="active">🏢 Departments</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link px-3" href="#" (click)="authService.logout(); $event.preventDefault()">🚪 Logout</a>
-        </li>
-        <li class="nav-item">
-          <button class="btn btn-sm nav-link px-3 border-0" (click)="toggleDarkMode()">🌙</button>
-        </li>
-      </ul>
+
+      <div class="nav-links">
+        <a class="nav-link" routerLink="/dashboard" routerLinkActive="active">
+          <span class="nav-icon">&#9632;</span> Dashboard
+        </a>
+        <a class="nav-link" routerLink="/attendance" routerLinkActive="active">
+          <span class="nav-icon">&#9632;</span> Attendance
+        </a>
+        <a class="nav-link" routerLink="/leave" routerLinkActive="active">
+          <span class="nav-icon">&#9632;</span> Leave
+        </a>
+        <a class="nav-link" *ngIf="role === 1" routerLink="/employees" routerLinkActive="active">
+          <span class="nav-icon">&#9632;</span> Employees
+        </a>
+        <a class="nav-link" *ngIf="role === 1 || role === 2" routerLink="/projects" routerLinkActive="active">
+          <span class="nav-icon">&#9632;</span> Projects
+        </a>
+        <a class="nav-link" *ngIf="role === 1" routerLink="/departments" routerLinkActive="active">
+          <span class="nav-icon">&#9632;</span> Departments
+        </a>
+      </div>
+
+      <div class="nav-right">
+        <span class="role-badge" *ngIf="roleLabel">
+          {{ roleLabel }}
+        </span>
+        <button class="btn btn-sm nav-link theme-toggle border-0" (click)="toggleDarkMode()" title="Toggle theme">
+          {{ darkMode ? '\u2600' : '\u263E' }}
+        </button>
+        <a class="nav-link logout-link" href="#" (click)="authService.logout(); $event.preventDefault()">
+          Logout
+        </a>
+      </div>
     </div>
   </nav>
 }
 
-<div class="container-fluid mt-3">
+@if (loadingService.isLoading()) {
+  <div class="loading-overlay">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+}
+
+<app-toast />
+
+<div class="main-content">
   <router-outlet />
 </div>

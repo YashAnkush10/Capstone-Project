@@ -1,129 +1,176 @@
-<div class="container mt-4">
-  <div class="card shadow-sm">
-    <div class="card-body">
-      <h4 class="text-primary mb-3">📋 Projects</h4>
+<div class="container px-0">
+  <div class="section-card">
+    <div class="section-header">
+      <h4 class="mb-0">&#128203; Projects</h4>
+      <button *ngIf="role === 1 || role === 2" (click)="toggleForm()" class="btn btn-primary">
+        {{ showForm ? '\u2716 Cancel' : '+ Add Project' }}
+      </button>
+    </div>
 
-      <h5 class="mb-2">{{ isEditMode ? '✏️ Edit Project' : '➕ Add Project' }}</h5>
+    @if (showForm && (role === 1 || role === 2)) {
+      <div class="section-body border-bottom">
+        <h5 class="mb-3" style="color: #4a7cf7;">
+          {{ isEditMode ? 'Edit Project' : 'New Project' }}
+        </h5>
+        <div class="row g-3" style="max-width: 600px;">
+          <div class="col-12">
+            <label class="form-label">Project Name <span class="text-danger">*</span></label>
+            <input
+              [(ngModel)]="selectedProject.projectName"
+              placeholder="Project Name"
+              class="form-control"
+              required
+            />
+          </div>
+          <div class="col-12">
+            <label class="form-label">Client</label>
+            <select
+              [(ngModel)]="selectedProject.clientId"
+              class="form-select"
+            >
+              <option [ngValue]="null">Select Client</option>
+              @for (c of clients; track c.clientId) {
+                <option [ngValue]="c.clientId">{{ c.clientName }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Start Date</label>
+            <input
+              [(ngModel)]="selectedProject.startDate"
+              type="date"
+              class="form-control"
+            />
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">End Date</label>
+            <input
+              [(ngModel)]="selectedProject.endDate"
+              type="date"
+              class="form-control"
+            />
+          </div>
+          <div class="col-12">
+            <button (click)="saveProject()" class="btn btn-success me-2" [disabled]="!selectedProject.projectName?.trim() || submitting">
+              @if (submitting) {
+                <span class="spinner-border spinner-border-sm me-1"></span>
+              }
+              {{ isEditMode ? 'Update' : 'Save' }}
+            </button>
+            <button (click)="resetForm()" class="btn btn-secondary">Cancel</button>
+          </div>
+        </div>
+      </div>
+    }
 
-      <div class="row g-2 mb-3" style="max-width: 600px;">
-        <div class="col-12">
-          <input
-            [(ngModel)]="selectedProject.projectName"
-            placeholder="Project Name"
-            class="form-control"
-          />
+    <div class="section-body">
+      <div class="row g-2 mb-3 align-items-center">
+        <div class="col-md-4">
+          <div class="search-box">
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Search projects..."
+              [(ngModel)]="searchTerm"
+              (ngModelChange)="onSearchChange()"
+            />
+          </div>
         </div>
-        <div class="col-12">
-          <select
-            [(ngModel)]="selectedProject.clientId"
-            class="form-select"
-          >
-            <option [ngValue]="null">Select Client</option>
-            <option *ngFor="let c of clients" [ngValue]="c.clientId">
-              {{ c.clientName }}
-            </option>
-          </select>
-        </div>
-        <div class="col-6">
-          <label class="form-label small">Start Date</label>
-          <input
-            [(ngModel)]="selectedProject.startDate"
-            type="date"
-            class="form-control"
-          />
-        </div>
-        <div class="col-6">
-          <label class="form-label small">End Date</label>
-          <input
-            [(ngModel)]="selectedProject.endDate"
-            type="date"
-            class="form-control"
-          />
-        </div>
-        <div class="col-auto">
-          <button *ngIf="role === 1 || role === 2" (click)="saveProject()" class="btn btn-success mt-2">
-            {{ isEditMode ? '✏️ Update' : '➕ Add' }}
-          </button>
+        <div class="col-auto text-muted small">
+          {{ filteredProjects.length }} of {{ projects.length }} projects
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-body p-0">
-          <table class="table table-striped table-hover mb-0">
-            <thead class="table-dark">
+      @if (loading) {
+        <div class="empty-state">
+          <div class="spinner-border text-primary mb-2" role="status"></div>
+          <p>Loading projects...</p>
+        </div>
+      } @else if (filteredProjects.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">&#128203;</div>
+          <p>{{ searchTerm ? 'No projects match your search' : 'No projects available' }}</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
               <tr>
                 <th>#</th>
-                <th>Project Name</th>
+                <th (click)="toggleSort('projectName')" [class]="sortClass('projectName')">Project Name</th>
                 <th>Client</th>
                 <th>Start Date</th>
                 <th>End Date</th>
-                <th>Status</th>
+                <th (click)="toggleSort('status')" [class]="sortClass('status')">Status</th>
                 <th>Allocated Employees</th>
-                <th>Actions</th>
+                <th class="text-end">Actions</th>
               </tr>
             </thead>
-
             <tbody>
-              <tr *ngFor="let p of projects; let i = index">
-                <td>{{ i + 1 }}</td>
-                <td>{{ p.projectName }}</td>
-                <td>{{ getClientName(p.clientId) }}</td>
-                <td>{{ p.startDate | date: 'mediumDate' }}</td>
-                <td>{{ p.endDate | date: 'mediumDate' }}</td>
-                <td>{{ p.status }}</td>
-                <td>
-                  <ul class="list-unstyled mb-0">
-                    <li *ngFor="let a of getAllocatedEmployees(p.projectId)">
-                      {{ getEmployeeName(a.empId) }}
-                    </li>
-                    <li *ngIf="getAllocatedEmployees(p.projectId).length === 0" class="text-muted small">
-                      None
-                    </li>
-                  </ul>
-                </td>
-                <td>
-                  <button *ngIf="role === 1 || role === 2" (click)="editProject(p)" class="btn btn-sm btn-warning me-1">✏️ Edit</button>
-                  <button *ngIf="role === 1" (click)="deleteProject(p.projectId)" class="btn btn-sm btn-danger">🗑️ Delete</button>
-                </td>
-              </tr>
-
-              <tr *ngIf="projects.length === 0">
-                <td colspan="8" class="text-center text-muted py-3">No data available</td>
-              </tr>
+              @for (p of filteredProjects; track p.projectId; let i = $index) {
+                <tr>
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ p.projectName }}</td>
+                  <td>{{ getClientName(p.clientId) }}</td>
+                  <td>{{ p.startDate | date: 'mediumDate' }}</td>
+                  <td>{{ p.endDate | date: 'mediumDate' }}</td>
+                  <td>{{ p.status }}</td>
+                  <td>
+                    @if (getAllocatedEmployees(p.projectId).length === 0) {
+                      <span class="text-muted small">None</span>
+                    } @else {
+                      <ul class="list-unstyled mb-0 small">
+                        @for (a of getAllocatedEmployees(p.projectId); track a.allocationId) {
+                          <li>{{ getEmployeeName(a.empId) }}</li>
+                        }
+                      </ul>
+                    }
+                  </td>
+                  <td class="text-end">
+                    <button *ngIf="role === 1 || role === 2" (click)="editProject(p)" class="btn btn-sm btn-warning me-1">Edit</button>
+                    <button *ngIf="role === 1" (click)="deleteProject(p.projectId)" class="btn btn-sm btn-danger">Delete</button>
+                  </td>
+                </tr>
+              }
             </tbody>
           </table>
         </div>
+      }
+    </div>
+  </div>
+
+  @if (role === 1 || role === 2) {
+    <div class="section-card mt-3">
+      <div class="section-header">
+        <h5 class="mb-0">Assign Employee to Project</h5>
       </div>
-
-      <div *ngIf="role === 1 || role === 2" class="card mt-4">
-        <div class="card-body">
-          <h5 class="mb-3">👥 Assign Employee to Project</h5>
-
-          <div class="row g-2" style="max-width: 500px;">
-            <div class="col-12">
-              <select [(ngModel)]="assignment.projectId" class="form-select" placeholder="Select Project">
-                <option value="">Select Project</option>
-                <option *ngFor="let p of projects" [value]="p.projectId">
-                  {{ p.projectName }}
-                </option>
-              </select>
-            </div>
-            <div class="col-12">
-              <select [(ngModel)]="assignment.employeeId" class="form-select">
-                <option value="">Select Employee</option>
-                <option *ngFor="let e of getAvailableEmployees()" [value]="e.employeeId">
-                  {{ e.firstName }} {{ e.lastName }}
-                </option>
-              </select>
-            </div>
-            <div class="col-auto">
-              <button (click)="assignEmployeeToProject()" class="btn btn-success mt-2">
-                ✅ Assign
-              </button>
-            </div>
+      <div class="section-body">
+        <div class="row g-2 align-items-end" style="max-width: 500px;">
+          <div class="col-sm-6">
+            <label class="form-label small">Project</label>
+            <select [(ngModel)]="assignment.projectId" class="form-select form-select-sm">
+              <option value="">Select Project</option>
+              @for (p of projects; track p.projectId) {
+                <option [value]="p.projectId">{{ p.projectName }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small">Employee</label>
+            <select [(ngModel)]="assignment.employeeId" class="form-select form-select-sm">
+              <option value="">Select Employee</option>
+              @for (e of getAvailableEmployees(); track e.employeeId) {
+                <option [value]="e.employeeId">{{ e.firstName }} {{ e.lastName }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-12">
+            <button (click)="assignEmployeeToProject()" class="btn btn-success btn-sm" [disabled]="!assignment.projectId || !assignment.employeeId">
+              Assign
+            </button>
           </div>
         </div>
       </div>
     </div>
-  </div>
+  }
 </div>

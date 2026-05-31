@@ -1,124 +1,133 @@
-<div class="container mt-4">
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h4 class="text-primary mb-0">📊 Dashboard</h4>
-    <button class="btn btn-outline-primary btn-sm" (click)="refresh()" [disabled]="loading">
-      🔄 Refresh
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <div>
+      <h4 class="header-title">Dashboard</h4>
+      @if (lastUpdated) {
+        <p class="header-subtitle">Last updated: {{ lastUpdated | date: 'MMM d, yyyy h:mm a' }}</p>
+      }
+    </div>
+    <button class="btn btn-outline-primary btn-sm" (click)="refresh()" [disabled]="refreshing">
+      @if (refreshing) {
+        <span class="spinner-border spinner-border-sm me-1"></span>
+      }
+      Refresh
     </button>
   </div>
 
-  @if (lastUpdated) {
-    <p class="text-muted small mb-3">
-      Last updated: {{ lastUpdated | date: 'MMM d, yyyy h:mm a' }}
-    </p>
-  }
-
   @if (loading) {
-    <div class="text-center mt-5">
+    <div class="loading-section">
       <div class="spinner-border text-primary mb-3" role="status">
         <span class="visually-hidden">Loading...</span>
       </div>
-      <h5 class="text-muted">Loading dashboard...</h5>
+      <p class="text-muted">Loading dashboard...</p>
     </div>
   } @else if (!summary) {
-    <div class="text-center mt-5">
-      <h5 class="text-muted">No data available</h5>
+    <div class="loading-section">
+      <p class="text-muted">No data available</p>
     </div>
   } @else {
-    <div class="row g-3">
-      <div class="col-md-3">
-        <div class="card dashboard-card stat-card-blue h-100" role="button" (click)="navigateTo('/employees')">
-          <div class="card-body text-center">
-            <div class="stat-icon">👥</div>
-            <h6 class="card-subtitle mb-2">Total Employees</h6>
-            <h2 class="card-title mb-0">{{ summary.totalEmployees }}</h2>
+    <div class="stats-grid">
+      @if (authService.isAdmin()) {
+        <div class="stat-card stat-employees" role="button" (click)="navigateTo('/employees')">
+          <div class="stat-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ summary.totalEmployees }}</span>
+            <span class="stat-label">Total Employees</span>
+          </div>
+        </div>
+      }
+
+      <div class="stat-card stat-departments" role="button" (click)="navigateTo('/departments')">
+        <div class="stat-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">{{ summary.totalDepartments }}</span>
+          <span class="stat-label">Total Departments</span>
         </div>
       </div>
 
-      <div class="col-md-3">
-        <div class="card dashboard-card stat-card-green h-100" role="button" (click)="navigateTo('/departments')">
-          <div class="card-body text-center">
-            <div class="stat-icon">🏢</div>
-            <h6 class="card-subtitle mb-2">Total Departments</h6>
-            <h2 class="card-title mb-0">{{ summary.totalDepartments }}</h2>
+      @if (!authService.isEmployee()) {
+        <div class="stat-card stat-projects" role="button" (click)="navigateTo('/projects')">
+          <div class="stat-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
           </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ summary.totalProjects }}</span>
+            <span class="stat-label">Total Projects</span>
+          </div>
+        </div>
+      }
+
+      <div class="stat-card stat-leaves" role="button" (click)="navigateTo('/leave')">
+        <div class="stat-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">{{ summary.totalLeaves }}</span>
+          <span class="stat-label">Total Leaves</span>
         </div>
       </div>
 
-      <div class="col-md-3">
-        <div class="card dashboard-card stat-card-orange h-100" role="button" (click)="navigateTo('/leave')">
-          <div class="card-body text-center">
-            <div class="stat-icon">📝</div>
-            <h6 class="card-subtitle mb-2">Total Leaves</h6>
-            <h2 class="card-title mb-0">{{ summary.totalLeaves }}</h2>
-          </div>
+      <div class="stat-card stat-attendance" role="button" (click)="navigateTo('/attendance')">
+        <div class="stat-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
         </div>
-      </div>
-
-      <div class="col-md-3">
-        <div class="card dashboard-card stat-card-purple h-100" role="button" (click)="navigateTo('/projects')">
-          <div class="card-body text-center">
-            <div class="stat-icon">📋</div>
-            <h6 class="card-subtitle mb-2">Total Projects</h6>
-            <h2 class="card-title mb-0">{{ summary.totalProjects }}</h2>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="row g-3 mt-2">
-      <div class="col-md-6">
-        <div class="card dashboard-card stat-card-teal h-100" role="button" (click)="navigateTo('/attendance')">
-          <div class="card-body text-center">
-            <div class="stat-icon">📅</div>
-            <h6 class="card-subtitle mb-2">Total Attendance Records</h6>
-            <h2 class="card-title mb-0">{{ summary.totalAttendance }}</h2>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="leave-stats">
-      <h5 class="mb-3 text-primary">📊 Leave Stats</h5>
-
-      <div class="row g-3">
-        <div class="col-md-4">
-          <div class="card dashboard-card h-100 border-warning">
-            <div class="card-body text-center">
-              <h6 class="card-subtitle text-muted mb-2">Pending</h6>
-              <h2 class="card-title mb-0 text-warning">{{ leaveStats?.pending }}</h2>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-md-4">
-          <div class="card dashboard-card h-100 border-success">
-            <div class="card-body text-center">
-              <h6 class="card-subtitle text-muted mb-2">Approved</h6>
-              <h2 class="card-title mb-0 text-success">{{ leaveStats?.approved }}</h2>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-md-4">
-          <div class="card dashboard-card h-100 border-danger">
-            <div class="card-body text-center">
-              <h6 class="card-subtitle text-muted mb-2">Rejected</h6>
-              <h2 class="card-title mb-0 text-danger">{{ leaveStats?.rejected }}</h2>
-            </div>
-          </div>
+        <div class="stat-info">
+          <span class="stat-value">{{ summary.totalAttendance }}</span>
+          <span class="stat-label">Attendance Records</span>
         </div>
       </div>
     </div>
 
-    <div class="attendance-chart">
-      <h5 class="mb-3 text-primary">📈 Attendance Overview</h5>
-
-      <div class="card">
-        <div class="card-body">
-          <div style="height: 280px;">
-            <canvas #attendanceChart></canvas>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-header">
+          <h5>Leave Status</h5>
+        </div>
+        <div class="chart-body">
+          <div class="leave-stats-row">
+            <div class="leave-stat-item leave-pending">
+              <span class="leave-count">{{ leaveStats?.pending || 0 }}</span>
+              <span class="leave-label">Pending</span>
+            </div>
+            <div class="leave-stat-item leave-approved">
+              <span class="leave-count">{{ leaveStats?.approved || 0 }}</span>
+              <span class="leave-label">Approved</span>
+            </div>
+            <div class="leave-stat-item leave-rejected">
+              <span class="leave-count">{{ leaveStats?.rejected || 0 }}</span>
+              <span class="leave-label">Rejected</span>
+            </div>
           </div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <h5>Employees per Department</h5>
+        </div>
+        <div class="chart-body">
+          @if (deptLabels.length > 0) {
+            <div class="chart-wrapper">
+              <canvas #deptChart></canvas>
+            </div>
+          } @else {
+            <p class="text-muted small text-center py-3">Loading department data...</p>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <h5>Attendance Overview (Last 7 Days)</h5>
+      </div>
+      <div class="chart-body">
+        <div class="chart-wrapper">
+          <canvas #attendanceChart></canvas>
         </div>
       </div>
     </div>

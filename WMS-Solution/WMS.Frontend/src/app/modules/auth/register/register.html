@@ -1,13 +1,16 @@
-<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
-  <div class="card" style="width: 400px;">
+<div class="d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+  <div class="card" style="width: 420px;">
     <div class="card-body">
-      <h3 class="card-title text-center mb-4">📝 Register</h3>
+      <div class="text-center mb-3">
+        <h5 class="fw-bold">Create Account</h5>
+        <p class="text-muted small mb-0">Register a new user</p>
+      </div>
 
       @if (errorMessage) {
-        <div class="alert alert-danger">{{ errorMessage }}</div>
+        <div class="alert alert-danger py-2 small">{{ errorMessage }}</div>
       }
       @if (successMessage) {
-        <div class="alert alert-success">{{ successMessage }}</div>
+        <div class="alert alert-success py-2 small">{{ successMessage }}</div>
       }
 
       <form #registerForm="ngForm" (ngSubmit)="onSubmit()">
@@ -19,8 +22,13 @@
             name="username"
             class="form-control"
             [(ngModel)]="username"
+            #usernameRef="ngModel"
             required
+            placeholder="Choose a username"
           />
+          @if (usernameRef.invalid && usernameRef.touched) {
+            <div class="text-danger small mt-1">Username is required</div>
+          }
         </div>
         <div class="mb-3">
           <label for="password" class="form-label">Password</label>
@@ -30,8 +38,13 @@
             name="password"
             class="form-control"
             [(ngModel)]="password"
+            #passwordRef="ngModel"
             required
+            placeholder="Choose a password"
           />
+          @if (passwordRef.invalid && passwordRef.touched) {
+            <div class="text-danger small mt-1">Password is required</div>
+          }
         </div>
         <div class="mb-3">
           <label for="role" class="form-label">Role</label>
@@ -43,16 +56,17 @@
             required
           >
             <option [value]="2">Manager</option>
-            <option [value]="3" selected>Employee</option>
+            <option [value]="3">Employee</option>
           </select>
         </div>
         <div class="mb-3">
-          <label for="employee" class="form-label">Employee</label>
+          <label for="employee" class="form-label">Employee <span class="text-danger">*</span></label>
           <select
             id="employee"
             name="employee"
             class="form-select"
             [(ngModel)]="employeeId"
+            #employeeRef="ngModel"
             required
           >
             <option value="" disabled selected>Select employee</option>
@@ -62,12 +76,24 @@
               </option>
             }
           </select>
+          @if (employeeId === 0 && employeeRef.touched) {
+            <div class="text-danger small mt-1">Please select an employee</div>
+          }
         </div>
-        <button type="submit" class="btn btn-primary w-100">Register</button>
+        <button
+          type="submit"
+          class="btn btn-primary w-100"
+          [disabled]="registerForm.invalid || !employeeId || loading"
+        >
+          @if (loading) {
+            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+          }
+          {{ loading ? 'Registering...' : 'Register' }}
+        </button>
       </form>
 
       <div class="text-center mt-3">
-        <a routerLink="/login" class="text-decoration-none">Already have an account? Login</a>
+        <a routerLink="/login" class="text-decoration-none small">Already have an account? Login</a>
       </div>
     </div>
   </div>

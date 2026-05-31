@@ -1,22 +1,117 @@
 .navbar {
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  padding: 0.5rem 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
 }
 
-.navbar .nav-link {
-  color: #2c3e50 !important;
-  border-radius: 8px;
-  transition: background 0.15s ease;
-}
-
-.navbar .nav-link:hover {
-  background: #f0f4ff;
-}
-
-.navbar .nav-link.active {
-  background: #e8eeff;
-  color: #4a7cf7 !important;
+.navbar .container-fluid {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .navbar-brand {
-  color: #2c3e50 !important;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: #1e293b !important;
+  flex-shrink: 0;
+}
+
+.brand-icon {
+  width: 32px;
+  height: 32px;
+  background: #4a7cf7;
+  color: white;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.brand-text {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.nav-links {
+  display: flex;
+  gap: 0.15rem;
+  flex-wrap: wrap;
+}
+
+.nav-link {
+  color: #64748b !important;
+  border-radius: 8px;
+  padding: 0.4rem 0.75rem !important;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: all 0.15s ease;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.nav-link:hover {
+  background: #f1f5f9;
+  color: #1e293b !important;
+}
+
+.nav-link.active {
+  background: #eef2ff;
+  color: #4a7cf7 !important;
+}
+
+.nav-icon {
+  font-size: 0.5rem;
+  opacity: 0.5;
+}
+
+.nav-link.active .nav-icon {
+  color: #4a7cf7;
+  opacity: 1;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.role-badge {
+  background: #eef2ff;
+  color: #4a7cf7;
+  padding: 0.2rem 0.65rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.theme-toggle {
+  font-size: 1.1rem !important;
+  padding: 0.2rem 0.5rem !important;
+}
+
+.logout-link {
+  color: #ef4444 !important;
+}
+
+.logout-link:hover {
+  color: #dc2626 !important;
+  background: #fef2f2 !important;
+}
+
+.main-content {
+  padding: 1.5rem;
+  max-width: 1400px;
+  margin: 0 auto;
 }

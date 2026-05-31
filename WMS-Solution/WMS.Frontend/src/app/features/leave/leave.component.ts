@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { LeaveService } from '../../core/services/leave.service';
 import { AuthService } from '../../core/services/auth.service';
+import { ToastService } from '../../shared/toast.service';
 
 @Component({
   selector: 'app-leave',
@@ -26,6 +27,7 @@ export class LeaveComponent implements OnInit {
   constructor(
     private leaveService: LeaveService,
     private authService: AuthService,
+    private toastService: ToastService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -35,13 +37,18 @@ export class LeaveComponent implements OnInit {
   }
 
   loadLeaves() {
+    this.loading = true;
     const empId = this.role === 3 ? this.authService.getCurrentEmpId() : undefined;
     this.leaveService.getAllLeaves(empId).subscribe({
       next: (res) => {
         this.leaves = [...res];
+        this.loading = false;
         this.cdr.detectChanges();
       },
-      error: (err) => console.error(err),
+      error: () => {
+        this.loading = false;
+        this.toastService.error('Failed to load leaves');
+      },
     });
   }
 
@@ -71,7 +78,7 @@ export class LeaveComponent implements OnInit {
           this.fromDate = '';
           this.toDate = '';
           this.reason = '';
-          this.successMessage = 'Leave applied successfully';
+          this.toastService.success('Leave applied successfully');
           this.loadLeaves();
         },
         error: () => {
@@ -90,7 +97,7 @@ export class LeaveComponent implements OnInit {
     this.leaveService.approveLeave(id).subscribe({
       next: () => {
         this.actionLoading[id] = false;
-        this.successMessage = 'Leave approved successfully';
+        this.toastService.success('Leave approved successfully');
         this.loadLeaves();
       },
       error: () => {
@@ -109,7 +116,7 @@ export class LeaveComponent implements OnInit {
     this.leaveService.rejectLeave(id).subscribe({
       next: () => {
         this.actionLoading[id] = false;
-        this.successMessage = 'Leave rejected successfully';
+        this.toastService.success('Leave rejected successfully');
         this.loadLeaves();
       },
       error: () => {
@@ -125,15 +132,15 @@ export class LeaveComponent implements OnInit {
 
     this.leaveService.cancelLeave(id).subscribe({
       next: () => {
-        alert('Leave cancelled successfully');
+        this.toastService.success('Leave cancelled successfully');
         this.leaves = this.leaves.map(l =>
           l.leaveId === id ? { ...l, status: 'Cancelled' } : l
         );
         this.loadLeaves();
         this.cdr.detectChanges();
       },
-      error: (err) => {
-        alert(err.error || 'Failed to cancel leave');
+      error: () => {
+        this.toastService.error('Failed to cancel leave');
       },
     });
   }

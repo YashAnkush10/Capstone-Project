@@ -1,70 +1,88 @@
-<div class="container mt-4">
-  <div class="card shadow-sm" style="max-width: 600px;">
-    <div class="card-body">
-      <h4 class="text-primary mb-3">👤 {{ isEdit ? 'Edit Employee' : 'Add Employee' }}</h4>
+<div class="container px-0">
+  <div class="section-card" style="max-width: 640px;">
+    <div class="section-header">
+      <h4 class="mb-0">&#128100; {{ isEdit ? 'Edit Employee' : 'Add Employee' }}</h4>
+    </div>
 
+    <div class="section-body">
       <form #empForm="ngForm" (ngSubmit)="onSubmit()">
-        <div class="mb-3">
-          <label class="form-label">First Name</label>
-          <input class="form-control" name="firstName" [(ngModel)]="employee.firstName" required />
-        </div>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label">First Name <span class="text-danger">*</span></label>
+            <input class="form-control" name="firstName" [(ngModel)]="employee.firstName" #firstNameRef="ngModel" required placeholder="First name" />
+            @if (firstNameRef.invalid && firstNameRef.touched) {
+              <div class="text-danger small mt-1">First name is required</div>
+            }
+          </div>
 
-        <div class="mb-3">
-          <label class="form-label">Last Name</label>
-          <input class="form-control" name="lastName" [(ngModel)]="employee.lastName" required />
-        </div>
+          <div class="col-sm-6">
+            <label class="form-label">Last Name <span class="text-danger">*</span></label>
+            <input class="form-control" name="lastName" [(ngModel)]="employee.lastName" #lastNameRef="ngModel" required placeholder="Last name" />
+            @if (lastNameRef.invalid && lastNameRef.touched) {
+              <div class="text-danger small mt-1">Last name is required</div>
+            }
+          </div>
 
-        <div class="mb-3">
-          <label class="form-label">Email</label>
-          <input class="form-control" name="email" [(ngModel)]="employee.email" required email />
-        </div>
+          <div class="col-sm-6">
+            <label class="form-label">Email <span class="text-danger">*</span></label>
+            <input class="form-control" name="email" [(ngModel)]="employee.email" #emailRef="ngModel" required email placeholder="email@example.com" />
+            @if (emailRef.invalid && emailRef.touched) {
+              <div class="text-danger small mt-1">Valid email is required</div>
+            }
+          </div>
 
-        <div class="mb-3">
-          <label class="form-label">Phone Number</label>
-          <input class="form-control" name="phoneNumber" [(ngModel)]="employee.phoneNumber" required />
-        </div>
+          <div class="col-sm-6">
+            <label class="form-label">Phone Number</label>
+            <input class="form-control" name="phoneNumber" [(ngModel)]="employee.phoneNumber" placeholder="Phone number" />
+          </div>
 
-        <div class="mb-3">
-          <label class="form-label">Gender</label>
-          <select class="form-select" name="gender" [(ngModel)]="employee.gender" required>
-            <option value="M">Male</option>
-            <option value="F">Female</option>
-          </select>
-        </div>
+          <div class="col-sm-6">
+            <label class="form-label">Gender</label>
+            <select class="form-select" name="gender" [(ngModel)]="employee.gender">
+              <option value="M">Male</option>
+              <option value="F">Female</option>
+            </select>
+          </div>
 
-        <div class="mb-3">
-          <label class="form-label">Date of Birth</label>
-          <input class="form-control" type="date" name="dob" [(ngModel)]="employee.dob" />
-        </div>
+          <div class="col-sm-6">
+            <label class="form-label">Date of Birth</label>
+            <input class="form-control" type="date" name="dob" [(ngModel)]="employee.dob" />
+          </div>
 
-        <div class="mb-3">
-          <label class="form-label">Date of Joining</label>
-          <input class="form-control" type="date" name="doj" [(ngModel)]="employee.doj" />
-        </div>
+          <div class="col-sm-6">
+            <label class="form-label">Date of Joining</label>
+            <input class="form-control" type="date" name="doj" [(ngModel)]="employee.doj" />
+          </div>
 
-        <div class="mb-3">
-          <label class="form-label">Department</label>
-          <select class="form-select" name="departmentId" [(ngModel)]="employee.departmentId" required>
-            <option [value]="1">HR</option>
-            <option [value]="2">IT</option>
-            <option [value]="3">Finance</option>
-          </select>
-        </div>
+          <div class="col-sm-6">
+            <label class="form-label">Department <span class="text-danger">*</span></label>
+            <select class="form-select" name="departmentId" [(ngModel)]="employee.departmentId" required>
+              <option [value]="1">HR</option>
+              <option [value]="2">IT</option>
+              <option [value]="3">Finance</option>
+            </select>
+          </div>
 
-        <div class="mb-3">
-          <label class="form-label">Role</label>
-          <select class="form-select" name="roleId" [(ngModel)]="employee.roleId" required>
-            <option [value]="1">Admin</option>
-            <option [value]="2">Manager</option>
-            <option [value]="3">Employee</option>
-          </select>
-        </div>
+          <div class="col-sm-6">
+            <label class="form-label">Role <span class="text-danger">*</span></label>
+            <select class="form-select" name="roleId" [(ngModel)]="employee.roleId" required>
+              <option [value]="1">Admin</option>
+              <option [value]="2">Manager</option>
+              <option [value]="3">Employee</option>
+            </select>
+          </div>
 
-        <div class="d-flex gap-2 mt-4">
-          <button class="btn btn-primary" type="submit" [disabled]="empForm.invalid">
-            {{ isEdit ? '✏️ Update' : '💾 Save' }}
-          </button>
-          <a class="btn btn-secondary" routerLink="/employees">Cancel</a>
+          <div class="col-12">
+            <div class="d-flex gap-2 mt-2">
+              <button class="btn btn-primary" type="submit" [disabled]="empForm.invalid || submitting">
+                @if (submitting) {
+                  <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                }
+                {{ isEdit ? 'Update' : 'Save' }}
+              </button>
+              <a class="btn btn-secondary" routerLink="/employees">Cancel</a>
+            </div>
+          </div>
         </div>
       </form>
     </div>

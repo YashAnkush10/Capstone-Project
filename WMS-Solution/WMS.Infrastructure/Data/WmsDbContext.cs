@@ -20,7 +20,7 @@ namespace WMS.Infrastructure.Data
         public DbSet<Client> Clients { get; set; }
         public DbSet<EmployeeProjectAllocation> EmployeeProjectAllocations { get; set; }
         public DbSet<UserLogin> UserLogins { get; set; }
-        public DbSet<AuditLog> AuditLogs { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -180,26 +180,15 @@ namespace WMS.Infrastructure.Data
 
                 entity.Property(u => u.PasswordHash).IsRequired();
 
-                entity.HasOne<Role>()
-                      .WithMany()
-                      .HasForeignKey(u => u.RoleId);
+                entity.HasOne(u => u.Role)
+                    .WithMany()
+                    .HasForeignKey(u => u.RoleId)
+                    .OnDelete(DeleteBehavior.Cascade);
 
                 entity.HasOne<Employee>()
                       .WithMany()
                       .HasForeignKey(u => u.EmployeeId)
                       .OnDelete(DeleteBehavior.SetNull);
-            });
-
-            //------------------------------------
-            // AUDIT LOG
-            //------------------------------------
-            modelBuilder.Entity<AuditLog>(entity =>
-            {
-                entity.HasKey(a => a.AuditId);
-
-                entity.Property(a => a.EntityName).HasMaxLength(255);
-                entity.Property(a => a.Action).HasMaxLength(20);
-                entity.Property(a => a.CreatedOn).HasDefaultValueSql("GETDATE()");
             });
 
             //------------------------------------

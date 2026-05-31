@@ -13,17 +13,23 @@ import { AuthService } from '../../services/auth.service';
 export class LoginComponent {
   username = '';
   password = '';
+  loading = false;
+  errorMessage = '';
 
   constructor(private authService: AuthService, private router: Router) {}
 
   onLogin(): void {
+    if (!this.username.trim() || !this.password) return;
+    this.loading = true;
+    this.errorMessage = '';
+
     this.authService.login(this.username, this.password).subscribe({
       next: () => {
-        console.log('Login successful');
         this.router.navigate(['/dashboard']);
       },
       error: () => {
-        alert('Invalid credentials');
+        this.loading = false;
+        this.errorMessage = 'Invalid credentials';
       }
     });
   }

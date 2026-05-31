@@ -8,18 +8,25 @@ import { environment } from '../../../environments/environment';
 export class AuthService {
   private apiUrl = environment.apiUrl + '/Auth';
   private tokenKey = 'auth_token';
+  private empIdKey = 'current_emp_id';
 
   constructor(private http: HttpClient, private router: Router) {}
 
   login(username: string, password: string): Observable<any> {
+    const params = new URLSearchParams({
+      username: username.trim(),
+      password,
+    });
+
     return this.http.post<any>(
-      `${this.apiUrl}/login?username=${username}&password=${password}`,
+      `${this.apiUrl}/login?${params.toString()}`,
       {}
     ).pipe(
       tap(response => {
-        const token = response.token;
+        const token = response.token ?? response.Token;
         if (token) {
           localStorage.setItem(this.tokenKey, token);
+          return;
         }
       })
     );
@@ -28,8 +35,6 @@ export class AuthService {
   getToken(): string | null {
     return localStorage.getItem(this.tokenKey);
   }
-
-  private empIdKey = 'current_emp_id';
 
   setCurrentEmpId(id: number): void {
     localStorage.setItem(this.empIdKey, id.toString());
@@ -59,24 +64,41 @@ export class AuthService {
     return !!this.getToken();
   }
 
-  getRole(): number {
-    const token = localStorage.getItem('auth_token');
-    if (!token) return 0;
-
+  private decodeToken(): any | null {
+    const token = this.getToken();
+    if (!token) return null;
     try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-
-      console.log('FULL JWT PAYLOAD:', payload);
-
-      const role =
-        payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"];
-
-      console.log('Extracted Role:', role);
-
-      return Number(role);
-    } catch (e) {
-      console.error('Token parse error:', e);
-      return 0;
+      return JSON.parse(atob(token.split('.')[1]));
+    } catch {
+      return null;
     }
+  }
+
+  getRole(): number {
+    const payload = this.decodeToken();
+    if (!payload) return 0;
+    return Number(payload['roleId']) || 0;
+  }
+
+  getRoleName(): string {
+    const payload = this.decodeToken();
+    if (!payload) return '';
+    return payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || '';
+  }
+
+  isAdmin(): boolean {
+    return this.getRole() === 1;
+  }
+
+  isManager(): boolean {
+    return this.getRole() === 2;
+  }
+
+  isEmployee(): boolean {
+    return this.getRole() === 3;
+  }
+
+  hasRole(roles: number[]): boolean {
+    return roles.includes(this.getRole());
   }
 }

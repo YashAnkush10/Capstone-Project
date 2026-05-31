@@ -1,15 +1,14 @@
-<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+<div class="d-flex justify-content-center align-items-center" style="min-height: 80vh;">
   <div class="card" style="width: 400px;">
     <div class="card-body">
       <div class="text-center mb-3">
-        <div class="login-icon">🏢</div>
+        <div class="login-icon">W</div>
         <h5 class="mt-2 fw-bold login-title">WMS Portal</h5>
+        <p class="text-muted small mb-0">Sign in to your account</p>
       </div>
 
-      <h4 class="mt-2 mb-3 text-center">🔐 Login</h4>
-
       @if (errorMessage) {
-        <div class="alert alert-danger">{{ errorMessage }}</div>
+        <div class="alert alert-danger py-2 small">{{ errorMessage }}</div>
       }
 
       <form #loginForm="ngForm" (ngSubmit)="onSubmit()">
@@ -21,8 +20,13 @@
             name="username"
             class="form-control"
             [(ngModel)]="username"
+            #usernameRef="ngModel"
             required
+            placeholder="Enter your username"
           />
+          @if (usernameRef.invalid && usernameRef.touched) {
+            <div class="text-danger small mt-1">Username is required</div>
+          }
         </div>
         <div class="mb-3">
           <label for="password" class="form-label">Password</label>
@@ -32,14 +36,28 @@
             name="password"
             class="form-control"
             [(ngModel)]="password"
+            #passwordRef="ngModel"
             required
+            placeholder="Enter your password"
           />
+          @if (passwordRef.invalid && passwordRef.touched) {
+            <div class="text-danger small mt-1">Password is required</div>
+          }
         </div>
-        <button type="submit" class="btn btn-primary w-100">Login</button>
+        <button
+          type="submit"
+          class="btn btn-primary w-100"
+          [disabled]="loginForm.invalid || loading"
+        >
+          @if (loading) {
+            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+          }
+          {{ loading ? 'Signing in...' : 'Sign in' }}
+        </button>
       </form>
 
       <div class="text-center mt-3">
-        <a routerLink="/register" class="text-decoration-none">New user? Register</a>
+        <a routerLink="/register" class="text-decoration-none small">New user? Register</a>
       </div>
     </div>
   </div>

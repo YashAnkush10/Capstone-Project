@@ -1,22 +1,102 @@
-<div class="container mt-4">
-  <div class="card shadow-sm">
-    <div class="card-body">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="text-primary mb-0">📅 Attendance</h4>
-        <div>
-          <button class="btn btn-success btn-sm me-2" [disabled]="isLoading" (click)="checkIn()">✅ Check In</button>
-          <button class="btn btn-danger btn-sm" [disabled]="isLoading" (click)="checkOut()">🚪 Check Out</button>
+<div class="container px-0">
+  <div class="section-card">
+    <div class="section-header">
+      <h4 class="mb-0">&#128197; Attendance</h4>
+      <div class="d-flex gap-2">
+        <button class="btn btn-success btn-sm" [disabled]="isChecking" (click)="checkIn()">
+          @if (isChecking) {
+            <span class="spinner-border spinner-border-sm me-1"></span>
+          }
+          Check In
+        </button>
+        <button class="btn btn-danger btn-sm" [disabled]="isChecking" (click)="checkOut()">
+          @if (isChecking) {
+            <span class="spinner-border spinner-border-sm me-1"></span>
+          }
+          Check Out
+        </button>
+      </div>
+    </div>
+
+    <div class="section-body">
+      @if (isLoading) {
+        <div class="empty-state">
+          <div class="spinner-border text-primary mb-2" role="status"></div>
+          <p>Loading attendance...</p>
+        </div>
+      } @else {
+        @if (attendanceList.length === 0) {
+          <div class="empty-state">
+            <div class="empty-icon">&#128197;</div>
+            <p>No attendance records for this month</p>
+          </div>
+        } @else {
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Check In</th>
+                  <th>Check Out</th>
+                  <th>Total Hours</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (a of attendanceList; track a.attendanceId) {
+                  <tr>
+                    <td>{{ a.attendanceDate | date: 'mediumDate' }}</td>
+                    <td>{{ a.checkIn | date: 'shortTime' }}</td>
+                    <td>{{ a.checkOut ? (a.checkOut | date: 'shortTime') : '-' }}</td>
+                    <td>{{ a.totalHours != null ? (a.totalHours | number:'1.1-2') : '-' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <div class="section-card mt-3">
+    <div class="section-header">
+      <h5 class="mb-0">Monthly Attendance</h5>
+    </div>
+    <div class="section-body">
+      <div class="row g-2 align-items-end mb-3">
+        <div class="col-auto">
+          <label class="form-label small mb-1">Month</label>
+          <select [(ngModel)]="selectedMonth" class="form-select form-select-sm">
+            @for (m of [1,2,3,4,5,6,7,8,9,10,11,12]; track m) {
+              <option [value]="m">{{ m }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-auto">
+          <label class="form-label small mb-1">Year</label>
+          <input type="number" [(ngModel)]="selectedYear" class="form-control form-control-sm" style="width: 100px;" />
+        </div>
+        <div class="col-auto">
+          <button class="btn btn-primary btn-sm" (click)="loadMonthlyAttendance()" [disabled]="monthlyLoading">
+            @if (monthlyLoading) {
+              <span class="spinner-border spinner-border-sm me-1"></span>
+            }
+            Load
+          </button>
         </div>
       </div>
 
-      <div *ngIf="isLoading" class="text-center mt-5">
-        <h5 class="text-muted">⏳ Loading attendance...</h5>
-      </div>
-
-      <div class="card" *ngIf="!isLoading">
-        <div class="card-body p-0">
-          <table class="table table-striped table-hover mb-0">
-            <thead class="table-dark">
+      @if (monthlyLoading) {
+        <div class="empty-state">
+          <div class="spinner-border text-primary mb-2" style="width:1.5rem;height:1.5rem;" role="status"></div>
+          <p>Loading...</p>
+        </div>
+      } @else if (monthlyAttendance.length === 0) {
+        <div class="text-muted small">No attendance found for selected month</div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
               <tr>
                 <th>Date</th>
                 <th>Check In</th>
@@ -25,60 +105,18 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let a of attendanceList">
-                <td>{{ a.attendanceDate | date }}</td>
-                <td>{{ a.checkIn | date:'shortTime' }}</td>
-                <td>{{ a.checkOut ? (a.checkOut | date:'shortTime') : '-' }}</td>
-                <td>{{ a.totalHours != null ? (a.totalHours | number:'1.1-2') : '-' }}</td>
-              </tr>
+              @for (a of monthlyAttendance; track a.attendanceId) {
+                <tr>
+                  <td>{{ a.attendanceDate | date:'mediumDate' }}</td>
+                  <td>{{ a.checkIn | date:'shortTime' }}</td>
+                  <td>{{ a.checkOut ? (a.checkOut | date:'shortTime') : '-' }}</td>
+                  <td>{{ a.totalHours ? (a.totalHours | number:'1.1-2') : '-' }}</td>
+                </tr>
+              }
             </tbody>
           </table>
         </div>
-      </div>
-
-      <div class="card mt-4">
-        <div class="card-header fw-bold">📊 Monthly Attendance</div>
-        <div class="card-body">
-          <div class="row g-2 align-items-end">
-            <div class="col-auto">
-              <label class="form-label small mb-0">Month</label>
-              <select [(ngModel)]="selectedMonth" class="form-select">
-                <option *ngFor="let m of [1,2,3,4,5,6,7,8,9,10,11,12]" [value]="m">{{ m }}</option>
-              </select>
-            </div>
-            <div class="col-auto">
-              <label class="form-label small mb-0">Year</label>
-              <input type="number" [(ngModel)]="selectedYear" class="form-control" style="width: 100px;" />
-            </div>
-            <div class="col-auto">
-              <button class="btn btn-primary btn-sm" (click)="loadMonthlyAttendance()">🔍 Load</button>
-            </div>
-          </div>
-
-          <table class="table table-striped table-hover mt-3 mb-0" *ngIf="monthlyAttendance.length > 0">
-            <thead class="table-dark">
-              <tr>
-                <th>Date</th>
-                <th>Check In</th>
-                <th>Check Out</th>
-                <th>Total Hours</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let a of monthlyAttendance">
-                <td>{{ a.attendanceDate | date:'mediumDate' }}</td>
-                <td>{{ a.checkIn | date:'shortTime' }}</td>
-                <td>{{ a.checkOut ? (a.checkOut | date:'shortTime') : '-' }}</td>
-                <td>{{ a.totalHours ? (a.totalHours | number:'1.1-2') : '-' }}</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div *ngIf="monthlyAttendance.length === 0" class="text-muted mt-3 small">
-            No attendance found for selected month
-          </div>
-        </div>
-      </div>
+      }
     </div>
   </div>
 </div>

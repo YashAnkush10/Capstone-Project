@@ -18,10 +18,13 @@ namespace WMS.Application.Services
 
         public string CreateToken(UserLogin user)
         {
+            var roleName = user.Role?.RoleName ?? user.RoleId.ToString();
+
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.Name, user.Username ?? ""),
-                new Claim(ClaimTypes.Role, user.RoleId.ToString())
+                new Claim(ClaimTypes.Role, roleName),
+                new Claim("roleId", user.RoleId.ToString()),
             };
 
             var key = new SymmetricSecurityKey(

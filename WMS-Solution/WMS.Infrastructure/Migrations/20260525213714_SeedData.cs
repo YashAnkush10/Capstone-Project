@@ -35,7 +35,7 @@ namespace WMS.Infrastructure.Migrations
             migrationBuilder.InsertData(
                 table: "UserLogins",
                 columns: new[] { "UserId", "LastLogin", "PasswordHash", "RoleId", "Username" },
-                values: new object[] { 1, null, "1234", 1, "admin" });
+                values: new object[] { 1, null, "$2a$11$ozvnlU6GWyd2Pn4SVhuUl.vMJvqX4/0NGsnUvp6/JY4zZzIwT9KWm", 1, "admin" });
         }
 
         /// <inheritdoc />

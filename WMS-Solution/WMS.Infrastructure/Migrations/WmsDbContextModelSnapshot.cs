@@ -54,7 +54,7 @@ namespace WMS.Infrastructure.Migrations
 
                     b.HasKey("AnnouncementId");
 
-                    b.ToTable("Announcements");
+                    b.ToTable("Announcements", (string)null);
                 });
 
             modelBuilder.Entity("WMS.Domain.Entities.Attendance", b =>
@@ -87,7 +87,7 @@ namespace WMS.Infrastructure.Migrations
 
                     b.HasIndex("EmpId");
 
-                    b.ToTable("Attendances");
+                    b.ToTable("Attendances", (string)null);
                 });
 
             modelBuilder.Entity("WMS.Domain.Entities.AuditLog", b =>
@@ -119,7 +119,7 @@ namespace WMS.Infrastructure.Migrations
 
                     b.HasKey("AuditId");
 
-                    b.ToTable("AuditLogs");
+                    b.ToTable("AuditLogs", (string)null);
                 });
 
             modelBuilder.Entity("WMS.Domain.Entities.Client", b =>
@@ -151,7 +151,7 @@ namespace WMS.Infrastructure.Migrations
 
                     b.HasKey("ClientId");
 
-                    b.ToTable("Clients");
+                    b.ToTable("Clients", (string)null);
                 });
 
             modelBuilder.Entity("WMS.Domain.Entities.Department", b =>
@@ -177,7 +177,7 @@ namespace WMS.Infrastructure.Migrations
 
                     b.HasKey("DepartmentId");
 
-                    b.ToTable("Departments");
+                    b.ToTable("Departments", (string)null);
 
                     b.HasData(
                         new
@@ -263,7 +263,7 @@ namespace WMS.Infrastructure.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("Employees");
+                    b.ToTable("Employees", (string)null);
                 });
 
             modelBuilder.Entity("WMS.Domain.Entities.EmployeeProjectAllocation", b =>
@@ -308,7 +308,7 @@ namespace WMS.Infrastructure.Migrations
                     b.HasIndex("ProjectId", "EmpId")
                         .IsUnique();
 
-                    b.ToTable("EmployeeProjectAllocations");
+                    b.ToTable("EmployeeProjectAllocations", (string)null);
                 });
 
             modelBuilder.Entity("WMS.Domain.Entities.Leave", b =>
@@ -357,7 +357,7 @@ namespace WMS.Infrastructure.Migrations
 
                     b.HasIndex("EmpId");
 
-                    b.ToTable("Leaves");
+                    b.ToTable("Leaves", (string)null);
                 });
 
             modelBuilder.Entity("WMS.Domain.Entities.Project", b =>
@@ -392,7 +392,7 @@ namespace WMS.Infrastructure.Migrations
 
                     b.HasIndex("ClientId");
 
-                    b.ToTable("Projects");
+                    b.ToTable("Projects", (string)null);
                 });
 
             modelBuilder.Entity("WMS.Domain.Entities.Role", b =>
@@ -413,7 +413,7 @@ namespace WMS.Infrastructure.Migrations
 
                     b.HasKey("RoleId");
 
-                    b.ToTable("Roles");
+                    b.ToTable("Roles", (string)null);
 
                     b.HasData(
                         new
@@ -471,7 +471,7 @@ namespace WMS.Infrastructure.Migrations
                         .IsUnique()
                         .HasFilter("[Username] IS NOT NULL");
 
-                    b.ToTable("UserLogins");
+                    b.ToTable("UserLogins", (string)null);
 
                     b.HasData(
                         new
@@ -550,11 +550,13 @@ namespace WMS.Infrastructure.Migrations
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("WMS.Domain.Entities.Role", null)
+                    b.HasOne("WMS.Domain.Entities.Role", "Role")
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Role");
                 });
 #pragma warning restore 612, 618
         }

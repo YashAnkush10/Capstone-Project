@@ -6,7 +6,7 @@ using WMS.Domain.Entities;
 
 namespace WMS.API.Controllers
 {
-    [Authorize(Roles = "1,2")]
+    [Authorize(Roles = "Admin,Manager")]
     [ApiController]
     [Route("api/[controller]")]
     public class ProjectController : ControllerBase

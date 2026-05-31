@@ -1,62 +1,104 @@
-<div class="container mt-4">
-  <div class="card shadow-sm">
-    <div class="card-body">
-      <h4 class="text-primary mb-3">🏢 Departments</h4>
+<div class="container px-0">
+  <div class="section-card">
+    <div class="section-header">
+      <h4 class="mb-0">&#127970; Departments</h4>
+      <button *ngIf="role === 1" (click)="toggleForm()" class="btn btn-primary">
+        {{ showForm ? '\u2716 Cancel' : '+ Add Department' }}
+      </button>
+    </div>
 
-      <h5 class="mb-2">{{ isEditMode ? '✏️ Edit Department' : '➕ Add Department' }}</h5>
+    @if (showForm && role === 1) {
+      <div class="section-body border-bottom">
+        <h5 class="mb-3" style="color: #4a7cf7;">
+          {{ isEditMode ? 'Edit Department' : 'New Department' }}
+        </h5>
+        <div class="row g-3" style="max-width: 500px;">
+          <div class="col-12">
+            <label class="form-label">Department Name <span class="text-danger">*</span></label>
+            <input
+              [(ngModel)]="selectedDepartment.departmentName"
+              placeholder="e.g. Finance"
+              class="form-control"
+              required
+            />
+          </div>
+          <div class="col-12">
+            <label class="form-label">Description</label>
+            <textarea
+              [(ngModel)]="selectedDepartment.description"
+              placeholder="Optional description"
+              class="form-control"
+              rows="2"
+            ></textarea>
+          </div>
+          <div class="col-12">
+            <button (click)="saveDepartment()" class="btn btn-success me-2" [disabled]="!selectedDepartment.departmentName?.trim() || submitting">
+              @if (submitting) {
+                <span class="spinner-border spinner-border-sm me-1"></span>
+              }
+              {{ isEditMode ? 'Update' : 'Save' }}
+            </button>
+            <button (click)="resetForm()" class="btn btn-secondary">Cancel</button>
+          </div>
+        </div>
+      </div>
+    }
 
-      <div class="row g-2 mb-3" style="max-width: 500px;">
-        <div class="col-12">
-          <input
-            [(ngModel)]="selectedDepartment.departmentName"
-            placeholder="Department Name"
-            class="form-control"
-          />
+    <div class="section-body">
+      <div class="row g-2 mb-3 align-items-center">
+        <div class="col-md-4">
+          <div class="search-box">
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Search departments..."
+              [(ngModel)]="searchTerm"
+              (ngModelChange)="onSearchChange()"
+            />
+          </div>
         </div>
-        <div class="col-12">
-          <input
-            [(ngModel)]="selectedDepartment.description"
-            placeholder="Description"
-            class="form-control"
-          />
-        </div>
-        <div class="col-auto">
-          <button *ngIf="role === 1" (click)="saveDepartment()" class="btn btn-success mt-2">
-            {{ isEditMode ? '✏️ Update' : '➕ Add' }}
-          </button>
+        <div class="col-auto text-muted small">
+          {{ filteredDepartments.length }} of {{ departments.length }} departments
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-body p-0">
-          <table class="table table-striped table-hover mb-0">
-            <thead class="table-dark">
+      @if (loading) {
+        <div class="empty-state">
+          <div class="spinner-border text-primary mb-2" role="status"></div>
+          <p>Loading departments...</p>
+        </div>
+      } @else if (filteredDepartments.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">&#127970;</div>
+          <p>{{ searchTerm ? 'No departments match your search' : 'No departments available' }}</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
               <tr>
                 <th>#</th>
-                <th>Department Name</th>
-                <th>Description</th>
-                <th>Actions</th>
+                <th (click)="toggleSort('departmentName')" [class]="sortClass('departmentName')">Department Name</th>
+                <th (click)="toggleSort('description')" [class]="sortClass('description')">Description</th>
+                <th *ngIf="role === 1" class="text-end">Actions</th>
               </tr>
             </thead>
-
             <tbody>
-              <tr *ngFor="let dept of departments; let i = index">
-                <td>{{ i + 1 }}</td>
-                <td>{{ dept.departmentName }}</td>
-                <td>{{ dept.description }}</td>
-                <td>
-                  <button *ngIf="role === 1" (click)="editDepartment(dept)" class="btn btn-sm btn-warning me-1">✏️ Edit</button>
-                  <button *ngIf="role === 1" (click)="deleteDepartment(dept.departmentId)" class="btn btn-sm btn-danger">🗑️ Delete</button>
-                </td>
-              </tr>
-
-              <tr *ngIf="departments.length === 0">
-                <td colspan="4" class="text-center text-muted py-3">No data available</td>
-              </tr>
+              @for (dept of filteredDepartments; track dept.departmentId; let i = $index) {
+                <tr>
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ dept.departmentName }}</td>
+                  <td>{{ dept.description || '-' }}</td>
+                  <td *ngIf="role === 1" class="text-end">
+                    <button (click)="editDepartment(dept)" class="btn btn-sm btn-warning me-1">Edit</button>
+                    <button (click)="deleteDepartment(dept.departmentId)" class="btn btn-sm btn-danger">Delete</button>
+                  </td>
+                </tr>
+              }
             </tbody>
           </table>
         </div>
-      </div>
+      }
     </div>
   </div>
 </div>

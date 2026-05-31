@@ -1,27 +1,31 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { NgIf, NgFor, DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { AttendanceService } from '../../../core/services/attendance.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { ToastService } from '../../../shared/toast.service';
 
 @Component({
   selector: 'app-attendance',
   standalone: true,
-  imports: [FormsModule, NgIf, NgFor, DatePipe, DecimalPipe],
+  imports: [FormsModule, DatePipe, DecimalPipe],
   templateUrl: './attendance.html',
   styleUrl: './attendance.css',
 })
 export class Attendance implements OnInit {
   attendanceList: any[] = [];
-  isLoading = true;
+  isLoading = false;
+  isChecking = false;
 
   selectedMonth = new Date().getMonth() + 1;
   selectedYear = new Date().getFullYear();
   monthlyAttendance: any[] = [];
+  monthlyLoading = false;
 
   constructor(
     private attendanceService: AttendanceService,
     private authService: AuthService,
+    private toastService: ToastService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -43,51 +47,58 @@ export class Attendance implements OnInit {
         this.isLoading = false;
         this.cdr.detectChanges();
       },
-      error: (err) => {
-        console.error('Error loading attendance:', err);
+      error: () => {
         this.isLoading = false;
+        this.toastService.error('Failed to load attendance');
         this.cdr.detectChanges();
       },
     });
   }
 
   loadMonthlyAttendance() {
+    this.monthlyLoading = true;
     this.attendanceService.getMonthly(this.authService.getCurrentEmpId(), this.selectedMonth, this.selectedYear)
       .subscribe({
         next: (res) => {
           this.monthlyAttendance = res;
+          this.monthlyLoading = false;
           this.cdr.detectChanges();
         },
-        error: (err) => console.error(err)
+        error: () => {
+          this.monthlyLoading = false;
+          this.toastService.error('Failed to load monthly attendance');
+        }
       });
   }
 
   checkIn() {
-    this.isLoading = true;
+    this.isChecking = true;
     this.attendanceService.checkIn(this.authService.getCurrentEmpId()).subscribe({
       next: (res) => {
-        alert(res.message);
+        this.isChecking = false;
+        this.toastService.success(res.message || 'Checked in successfully');
         this.loadAttendance();
       },
       error: (err) => {
-        this.isLoading = false;
+        this.isChecking = false;
+        this.toastService.error(err.error?.message || 'Check-in failed');
         this.cdr.detectChanges();
-        alert(err.error?.message || 'Check-in failed');
       },
     });
   }
 
   checkOut() {
-    this.isLoading = true;
+    this.isChecking = true;
     this.attendanceService.checkOut(this.authService.getCurrentEmpId()).subscribe({
       next: (res) => {
-        alert(res.message + ' | Hours: ' + res.totalHours);
+        this.isChecking = false;
+        this.toastService.success(res.message + (res.totalHours ? ` (${res.totalHours}h)` : ''));
         this.loadAttendance();
       },
       error: (err) => {
-        this.isLoading = false;
+        this.isChecking = false;
+        this.toastService.error(err.error?.message || 'Check-out failed');
         this.cdr.detectChanges();
-        alert(err.error?.message || 'Check-out failed');
       },
     });
   }

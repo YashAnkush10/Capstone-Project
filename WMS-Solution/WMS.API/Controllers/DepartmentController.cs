@@ -6,7 +6,7 @@ using WMS.Domain.Entities;
 
 namespace WMS.API.Controllers
 {
-    [Authorize(Roles = "1")]
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class DepartmentController : ControllerBase
@@ -54,6 +54,7 @@ namespace WMS.API.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create(CreateDepartmentDto dto)
         {
             var department = new Department
@@ -69,6 +70,7 @@ namespace WMS.API.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Update(int id, CreateDepartmentDto dto)
         {
             var existing = await _repository.GetByIdAsync(id);
@@ -85,6 +87,7 @@ namespace WMS.API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             var dept = await _repository.GetByIdAsync(id);
